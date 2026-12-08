@@ -33,7 +33,7 @@ export function Admin() {
   const cuenta = ruta === "#cuenta";
   const nino = ruta.startsWith("#p/") ? decodeURIComponent(ruta.slice(3)) : null;
   const titulo = cuenta ? "Mi perfil" : nino ? <>Participante <code>{nino}</code></> : "Matices · Participantes";
-  const pagina = cuenta ? <MiPerfil educadora={educadora} alGuardar={setEducadora} /> : nino ? <Perfil nino={nino} todos={eventos} /> : <Todos eventos={eventos} />;
+  const pagina = cuenta ? <MiPerfil educadora={educadora} alGuardar={setEducadora} /> : nino ? <Perfil nino={nino} todos={eventos} alBorrar={() => { location.hash = ""; void cargar(); }} /> : <Todos eventos={eventos} />;
 
   return (
     <div className="tab">

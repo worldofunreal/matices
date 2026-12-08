@@ -2,9 +2,11 @@
 //   node servidor/servidor.ts --dev       local: admin password "admin", database in servidor/dev.sqlite
 //   node servidor/servidor.ts --hash <c>  prints MATICES_CLAVE_HASH for a password
 // In production it reads MATICES_PUERTO, MATICES_BASE, MATICES_CLAVE_HASH and MATICES_SECRETO, and refuses to start without them.
+// Each event is stored encrypted (AES-256-GCM, key derived from MATICES_SECRETO): the database file alone reveals
+// only codes, types and dates. Changing MATICES_SECRETO makes the stored events unreadable.
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { DatabaseSync } from "node:sqlite";
-import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+import { createCipheriv, createDecipheriv, createHmac, hkdfSync, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 
 const hashDe = (clave: string, sal = randomBytes(16).toString("hex")) => `${sal}:${scryptSync(clave, sal, 32).toString("hex")}`;
 
@@ -31,11 +33,41 @@ const db = new DatabaseSync(BASE);
 db.exec(`CREATE TABLE IF NOT EXISTS eventos (
   nino TEXT NOT NULL, id INTEGER NOT NULL, tipo TEXT NOT NULL, recibido INTEGER NOT NULL, datos TEXT NOT NULL,
   PRIMARY KEY (nino, id))`);
+const LLAVE = Buffer.from(hkdfSync("sha256", SECRETO, "", "matices-datos", 32));
+const PREFIJO = "v1:";
+function cifrar(texto: string) {
+  const iv = randomBytes(12);
+  const c = createCipheriv("aes-256-gcm", LLAVE, iv);
+  const datos = Buffer.concat([c.update(texto, "utf8"), c.final()]);
+  return PREFIJO + Buffer.concat([iv, c.getAuthTag(), datos]).toString("base64");
+}
+function descifrar(guardado: string) {
+  const b = Buffer.from(guardado.slice(PREFIJO.length), "base64");
+  const d = createDecipheriv("aes-256-gcm", LLAVE, b.subarray(0, 12));
+  d.setAuthTag(b.subarray(12, 28));
+  return Buffer.concat([d.update(b.subarray(28)), d.final()]).toString("utf8");
+}
+// Events stored before encryption existed are encrypted once, on start.
+const planos = db.prepare(`SELECT rowid AS r, datos FROM eventos WHERE datos NOT LIKE '${PREFIJO}%'`).all() as { r: number; datos: string }[];
+if (planos.length) {
+  const cambiar = db.prepare("UPDATE eventos SET datos = ? WHERE rowid = ?");
+  db.exec("BEGIN");
+  for (const p of planos) cambiar.run(cifrar(p.datos), p.r);
+  db.exec("COMMIT");
+  console.log(`matices: ${planos.length} eventos cifrados`);
+}
+
 // Sending the same event twice keeps one: the device numbers its events.
 const insertar = db.prepare("INSERT OR IGNORE INTO eventos VALUES (?, ?, ?, ?, ?)");
+const todos = db.prepare("SELECT tipo, datos FROM eventos ORDER BY nino, id");
+const deUno = db.prepare("SELECT datos FROM eventos WHERE nino = ? ORDER BY id");
+const borrar = db.prepare("DELETE FROM eventos WHERE nino = ?");
 // The list for "all" leaves out the drawings' image and strokes; a participant's profile gets everything.
-const todos = db.prepare("SELECT CASE WHEN tipo = 'dibujo' THEN json_remove(datos, '$.imagen', '$.trazos') ELSE datos END AS d FROM eventos ORDER BY nino, id");
-const deUno = db.prepare("SELECT datos AS d FROM eventos WHERE nino = ? ORDER BY id");
+function sinDibujo(tipo: string, texto: string) {
+  if (tipo !== "dibujo") return texto;
+  const { imagen: _i, trazos: _t, ...resto } = JSON.parse(texto) as Record<string, unknown>;
+  return JSON.stringify(resto);
+}
 
 const firma = (exp: number) => createHmac("sha256", SECRETO).update(String(exp)).digest("hex");
 function adentro(pedido: IncomingMessage) {
@@ -88,7 +120,7 @@ createServer(async (pedido, r) => {
       if (!Array.isArray(lista) || !lista.every(valido)) return responder(r, 400);
       const ahora = Date.now();
       db.exec("BEGIN");
-      for (const e of lista) insertar.run(e.nino, e.id, e.tipo, ahora, JSON.stringify(e));
+      for (const e of lista) insertar.run(e.nino, e.id, e.tipo, ahora, cifrar(JSON.stringify(e)));
       db.exec("COMMIT");
       return responder(r, 200);
     }
@@ -105,8 +137,18 @@ createServer(async (pedido, r) => {
       if (!adentro(pedido)) return responder(r, 401);
       // ponytail: every event goes to the browser, which builds the summaries; summarize here when it gets slow.
       const nino = url.searchParams.get("nino");
-      const filas = (nino ? deUno.all(nino) : todos.all()) as { d: string }[];
-      return responder(r, 200, `[${filas.map((f) => f.d).join(",")}]`);
+      const filas = nino
+        ? (deUno.all(nino) as { datos: string }[]).map((f) => descifrar(f.datos))
+        : (todos.all() as { tipo: string; datos: string }[]).map((f) => sinDibujo(f.tipo, descifrar(f.datos)));
+      return responder(r, 200, `[${filas.join(",")}]`);
+    }
+
+    // Erases everything from one code: a family's request through the school, or the end of the agreement.
+    if (ruta === "DELETE /api/admin/eventos") {
+      if (!adentro(pedido)) return responder(r, 401);
+      const nino = url.searchParams.get("nino");
+      if (!nino) return responder(r, 400);
+      return responder(r, 200, JSON.stringify({ borrados: Number(borrar.run(nino).changes) }));
     }
 
     responder(r, 404);

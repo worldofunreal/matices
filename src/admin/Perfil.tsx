@@ -3,13 +3,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Personaje } from "../lienzo/Personaje";
 import { HOJA, pintarHoja, type Trazo } from "../pantallas/Dibujo";
-import { pedir } from "./api";
+import { borrar, pedir } from "./api";
 import * as K from "./calculos";
 import type { Evento } from "./calculos";
 import { avanceMinijuego, CONTENIDO, escena, etiqueta, fecha, legible, lugar, numero } from "./palabras";
 import { Barras, Cifras, Descargas, Plegable, Progreso, Seccion } from "./piezas";
 
-export function Perfil({ nino, todos }: { nino: string; todos: Evento[] }) {
+export function Perfil({ nino, todos, alBorrar }: { nino: string; todos: Evento[]; alBorrar: () => void }) {
   const [evs, setEvs] = useState<Evento[] | null>(null);
   useEffect(() => {
     void pedir(`api/admin/eventos?nino=${encodeURIComponent(nino)}`).then((r) => setEvs(r === "fuera" ? [] : r));
@@ -135,6 +135,12 @@ export function Perfil({ nino, todos }: { nino: string; todos: Evento[] }) {
 
       <Seccion titulo="Descargar">
         <Descargas base={`matices-${nino}`} eventos={evs} />
+      </Seccion>
+
+      <Seccion titulo="Borrar sus datos" nota="Cuando la familia lo pide a la escuela, o al terminar el convenio. Se borra todo lo de este código y no se puede recuperar.">
+        <button className="boton secundario" onClick={() => confirm(`¿Borrar todos los datos del código ${nino}? No se puede deshacer.`) && void borrar(nino).then(alBorrar)}>
+          Borrar los datos de {nino}
+        </button>
       </Seccion>
     </>
   );

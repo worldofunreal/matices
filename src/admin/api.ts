@@ -8,6 +8,11 @@ export async function pedir(url: string): Promise<Evento[] | "fuera"> {
   return r.json();
 }
 
+export async function borrar(nino: string) {
+  const r = await fetch(`api/admin/eventos?nino=${encodeURIComponent(nino)}`, { method: "DELETE" });
+  if (!r.ok) throw new Error(`El servidor respondió ${r.status}`);
+}
+
 export async function entrar(clave: string) {
   const r = await fetch("api/entrar", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ clave }) });
   return r.ok;
