@@ -16,11 +16,15 @@ const README = join(DIR, "README.md");
 const MODULOS: Record<string, () => unknown> = { "virtual:contenido": validar, "virtual:arte": validarArte };
 
 // What each minigame leaves behind: the marks it sets in the child's story. Scenes can ask for them (si, no).
-const MINIJUEGOS: Record<string, string[]> = { refri: [], estufa: ["estufa_prendida"], ropero: ["ropa_uniforme", "ropa_deporte", "ropa_casual"], cuerda: [], dibujo: [], pistas: [], examen: [], tienda: [], trabajo: [] };
+export const MINIJUEGOS: Record<string, string[]> = {
+  refri: [], estufa: ["estufa_prendida"], ropero: ["ropa_uniforme", "ropa_deporte", "ropa_casual"], cuerda: [], pistas: [], evidencia: [], hojas: [], examen: [], tienda: [], trabajo: [], globos: [],
+  balonazo: [], tiro: [], lavar_tenis: [], lavar_sarten: [], lavar_trastes: [], dibujo: [], letrero: [], retrato: [], ultima_pagina: [],
+};
 // The effects a scene can set on screen, as the story asks for them (src/pantallas/escena.css); Opciones scales them.
 const EFECTOS = new Set(["inquietud", "miedo", "intensidad", "acompanamiento", "alegria"]);
 const HORAS = new Set(["manana", "tarde", "noche"]);
-import { DIAS } from "../src/datos/progreso.ts";
+import { DIAS, horaAlCruzar, puertaCerrada } from "../src/datos/progreso.ts";
+import { GESTOS } from "../src/tres/gestos.ts";
 
 // The areas, from the table in contenido/areas.md (the only place they are written).
 function areasDelMarco(): { id: string; nombre: string; familia: string }[] {
@@ -113,6 +117,7 @@ export function validar() {
     for (const o of objetosDe(mapa)) {
       const p = propiedades(o);
       for (const h of (p.horas ?? "").split(",").filter(Boolean)) if (!HORAS.has(h)) err(`${d} ${o.name}`, `hora inválida ${h}`);
+      for (const x of (p.dias ?? "").split(",").filter(Boolean)) if (x !== "libre" && !(Number(x) >= 1 && Number(x) <= DIAS)) err(`${d} ${o.name}`, `día inválido ${x}`);
       if (o.type === "puerta") {
         const destino = mapas[p.destino];
         if (!destino) err(`${d} ${o.name}`, `lleva a un lugar que no existe: ${p.destino}`);
@@ -179,6 +184,20 @@ export function validar() {
     if (!mapa) return false;
     return objetosDe(mapa).some((o) => (o.type === "objeto" || o.type === "npc") && o.name === nombre) || (lugar === "casa" && figuras.some((f) => f.id === nombre && f.casa !== undefined));
   };
+  const horasDe = horasPosibles(mapas);
+  // Whether the child can ever be there when the scene is due: the place at that part of the day, and whoever it starts
+  // with standing there then. Nine scenes of the first story could never play because nothing checked this.
+  const sePuedeJugar = (x: Escena) => {
+    const horas = [...(horasDe.get(x.donde) ?? [])].filter((h) => x.hora === undefined || x.hora === h);
+    const mapa = mapas[x.donde];
+    if (x.al.startsWith("salir:")) return horas.some((h) => objetosDe(mapa!).some((o) => o.type === "puerta" && propiedades(o).destino === x.al.slice("salir:".length) && !puertaCerrada(h, x.donde, propiedades(o).horas)));
+    if (x.al === "entrar" || figuras.some((f) => f.id === x.al)) return horas.length > 0;
+    const dia = x.libre ? "libre" : x.dia === undefined ? null : String(x.dia);
+    return objetosDe(mapa!).some((o) => {
+      const { horas: suyas, dias } = propiedades(o);
+      return o.name === x.al && horas.some((h) => !suyas || suyas.split(",").includes(h)) && (!dias || !dia || dias.split(",").includes(dia));
+    });
+  };
   for (const x of escenas) {
     const d = `escenas ${x.id}`;
     if (!/^[A-Za-z0-9-]+$/.test(x.id) || ids.has(x.id)) err(d, "id repetido o inválido");
@@ -193,6 +212,7 @@ export function validar() {
     if (x.dia !== undefined && !(Number.isInteger(x.dia) && x.dia >= 1 && x.dia <= DIAS)) err(d, `dia debe ser de 1 a ${DIAS}`);
     if (x.libre && x.dia !== undefined) err(d, "libre es cada día libre, después de la historia: no lleva dia");
     if (x.hora !== undefined && !HORAS.has(x.hora)) err(d, `hora inválida ${x.hora}`);
+    if (mapas[x.donde] && !sePuedeJugar(x)) err(d, `nunca se puede jugar: el niño no llega a ${x.donde} (${x.al})${x.hora ? ` de ${x.hora}` : ""}${x.dia ? ` el día ${x.dia}` : ""}`);
     for (const t of ([] as string[]).concat(x.tras ?? [])) if (!escenas.some((y) => y.id === t)) err(d, `tras: ${t} no es una escena`);
     if (x.al === "cama" && x.tras !== undefined) err(d, "una escena de la cama no lleva tras: esa espera impediría dormir (usa si:)");
     for (const m of [...(x.si ?? []), ...(x.no ?? [])]) if (!marcasDelJuego.has(m)) err(d, `la marca ${m} nunca se da`);
@@ -207,10 +227,13 @@ export function validar() {
       const dp = `${d} paso ${i + 1}`;
       const clases = ["de", "opciones", "marca", "minijuego", "efecto"].filter((k) => k in p);
       if (clases.length !== 1) return err(dp, "cada paso es una sola cosa: de, opciones, marca, minijuego o efecto");
+      if (p.gesto !== undefined && p.de === undefined) err(dp, "el gesto va en la línea de quien lo hace");
       if (p.de !== undefined) {
         if (!hablantes.has(p.de)) err(dp, `no se sabe quién habla: ${p.de}`);
         if (p.titulo !== undefined && p.de !== "sistema") err(dp, "solo una línea de sistema lleva título: en una línea de la historia es una voz de más");
         if (p.titulo !== undefined) texto(`${dp} titulo`, p.titulo);
+        if (p.gesto !== undefined && !(p.gesto in GESTOS)) err(dp, `gesto desconocido ${p.gesto}`);
+        if (p.gesto !== undefined && (p.de === "sistema" || p.de === "mensaje_mama")) err(dp, "sin cuerpo no hay gesto: sistema y mensaje_mama no lo llevan");
         texto(dp, p.texto);
         ultimo = p.de;
       } else if (p.opciones) {
@@ -287,7 +310,24 @@ export function validar() {
   return { version: version(), escenas, textos, figuras, lugares, conexiones, objetos, areas: areasDelMarco(), pendientes, hitos };
 }
 
-type Paso = { de?: string; titulo?: string; texto?: string; opciones?: [string, string, string | null, ...string[]][]; marca?: string; minijuego?: string; efecto?: string };
+// The parts of the day the child can be in each place, walking from the house in the morning through every door that is
+// open. Being at home at night leads to bed, and so to the next morning.
+function horasPosibles(mapas: Record<string, Mapa | null>): Map<string, Set<Hora>> {
+  const horas = new Map<string, Set<Hora>>();
+  const cola: [string, Hora][] = [["casa", "manana"]];
+  for (const [lugar, hora] of cola) {
+    if (horas.get(lugar)?.has(hora)) continue;
+    horas.set(lugar, new Set([...(horas.get(lugar) ?? []), hora]));
+    for (const o of objetosDe(mapas[lugar] ?? { width: 0, height: 0, layers: [] })) {
+      const { destino, horas: suyas } = propiedades(o);
+      if (o.type === "puerta" && !puertaCerrada(hora, lugar, suyas)) cola.push([destino, horaAlCruzar(hora, lugar, destino)]);
+    }
+  }
+  return horas;
+}
+
+type Hora = Parameters<typeof puertaCerrada>[0];
+type Paso = { de?: string; titulo?: string; texto?: string; gesto?: string; opciones?: [string, string, string | null, ...string[]][]; marca?: string; minijuego?: string; efecto?: string };
 type Escena = { id: string; nombre: string; donde: string; al: string; dia?: number; libre?: boolean; hora?: string; tras?: string | string[]; si?: string[]; no?: string[]; areas?: string[]; delicada?: boolean; saltable?: boolean; frena?: boolean; sugerida?: boolean; ensena?: string; pasos: Paso[] };
 type Pendiente = { id: string; abre: string; cierra: string; lugar: string; objeto: string; etiqueta: string; mision: string };
 type Hito = { dia?: number; libre?: boolean; hora: string; lugar: string; objeto?: string; puertaDestino?: string; mision: string; etiqueta: string; cumple?: string | string[] };

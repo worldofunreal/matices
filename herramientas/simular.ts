@@ -57,11 +57,12 @@ function participante(i: number) {
         if (p.opciones) {
           const opciones = p.opciones.map((o) => o[0]).sort(() => Math.random() - 0.5);
           const elegida = azar(p.opciones);
-          ev("escena", { escena: x.id, paso: "opcion", de: "yo", opciones, elegida: elegida[0], ms_decidir: entre(1500, 9000) });
-          if (elegida[3]) { negada = true; break; }
+          const emocion = elegida.slice(3).find((x) => x !== "cierra");
+          ev("escena", { escena: x.id, paso: "opcion", de: "yo", opciones, elegida: elegida[0], ...(emocion ? { emocion } : {}), ms_decidir: entre(1500, 9000) });
+          if (elegida.slice(3).includes("cierra")) { negada = true; break; }
         }
         if (p.minijuego) {
-          const resultado = Math.random() < 0.15 ? "abortado" : p.minijuego === "dibujo" && Math.random() < 0.1 ? "sin_respuesta" : "completado";
+          const resultado = Math.random() < 0.15 ? "abortado" : ["dibujo", "letrero", "retrato", "ultima_pagina"].includes(p.minijuego) && Math.random() < 0.1 ? "sin_respuesta" : "completado";
           const motivo = resultado === "abortado" ? (Math.random() < 0.5 ? "click_fuera" : "boton_pausar") : resultado === "sin_respuesta" ? "listo_sin_dibujo" : undefined;
           ev("minijuego", { minijuego: p.minijuego, resultado, ...(motivo ? { motivo } : {}), ms: entre(2, 60) * 1000, ...(p.minijuego === "ropero" ? { codigo: azar(["ELIGE_UNIFORME", "ELIGE_DEPORTE", "ELIGE_CASUAL"]) } : {}) });
         }
@@ -74,7 +75,7 @@ function participante(i: number) {
     ev("rendimiento", { fps: entre(30, 60), memoria_mb: entre(60, 140) });
     if (Math.random() < 0.03) ev("quiero_hablar", { pantalla: "mundo" });
     if (llega < 0.12 + dia * 0.25) return eventos;
-    ev("tramo", { dia, hora: dia === 3 ? "fin" : "noche" });
+    ev("tramo", { dia, hora: dia === DIAS ? "fin" : "noche" });
   }
   return eventos;
 }

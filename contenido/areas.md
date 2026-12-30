@@ -1,6 +1,6 @@
 # Marco clínico
 
-El juego observa 15 áreas agrupadas en tres familias, alineadas con instrumentos que el psicólogo ya conoce. Toma sus áreas y formatos; no copia sus preguntas, láminas ni manuales.
+El juego observa 15 áreas agrupadas en cuatro familias, alineadas con instrumentos que el psicólogo ya conoce. Toma sus áreas y formatos; no copia sus preguntas, láminas ni manuales.
 
 ## Áreas que observa
 
@@ -10,9 +10,9 @@ El juego observa 15 áreas agrupadas en tres familias, alineadas con instrumento
 | Negligencia | Apoyo emocional | `apoyo_emocional` | Cuando se lastima o algo sale mal: si busca a alguien y a quién | MNBS-CR; escala de Dubowitz |
 | Negligencia | Supervisión | `supervision` | Quién está en casa de noche y quién cuida de él | MNBS-CR; escala de Dubowitz |
 | Negligencia | Escuela y aprendizaje | `escuela_aprendizaje` | Si hace la tarea, cuándo, y si pide ayuda con ella | MNBS-CR (área cognitiva) |
-| SDQ | Síntomas emocionales | `sintomas_emocionales` | Por ahora solo la emoción que el niño elige en una opción (`emocion`); no hay escena que lo observe sin preguntar; pendiente con los psicólogos | SDQ, CBCL (internalizante); PHQ-A (ánimo) |
-| SDQ | Conducta | `conducta` | Qué hace ante un límite de un adulto: acepta, no está de acuerdo, pospone o se retira, y si después hace lo que dijo. Qué hace con lo que dejó pendiente después del recordatorio | SDQ, CBCL (externalizante); EAN (afrontamiento) |
-| SDQ | Compañeros | `companeros` | Escenas de recreo: alguien solo, alguien que le quita algo | SDQ |
+| SDQ | Síntomas emocionales | `sintomas_emocionales` | Qué piensa el personaje antes de dormir, el nudo en la panza (`D2-parque`), con qué cara sale en la foto (`D6-foto`) y la emoción que lleva cada opción (`emocion`). Pendiente de revisión con los psicólogos | SDQ, CBCL (internalizante); PHQ-A (ánimo) |
+| SDQ | Conducta | `conducta` | Qué hace ante un límite de un adulto: acepta, no está de acuerdo, pospone o se retira, y si después hace lo que dijo. Qué hace con lo que dejó pendiente después del recordatorio, y con lo que rompió | SDQ, CBCL (externalizante); EAN (afrontamiento) |
+| SDQ | Compañeros | `companeros` | Recreos y kermés: a quién se acerca, si acompaña a quien se traba o se cae, qué hace cuando le gritan y cuando se disculpan | SDQ |
 | SDQ | Prosocial | `prosocial` | Si el personaje ayuda, comparte o consuela | SDQ |
 | SDQ | Atención durante el juego | `atencion` | Ritmo de juego y pausas. Solo para saber cuánto pesan las demás respuestas. No es un indicador clínico | SDQ (hiperactividad), sin uso diagnóstico |
 | Vínculo | Representación de los adultos | `representacion_adultos` | A quién pone en la casa y qué tan cerca, y a quién busca cuando necesita algo | SSAP: seguridad, inseguridad, evitación defensiva, desorganización |
@@ -20,7 +20,25 @@ El juego observa 15 áreas agrupadas en tres familias, alineadas con instrumento
 | Vínculo | Cuidar de más | `cuidar_de_mas` | Si se hace cargo de alguien de la familia antes que pedir ayuda para sí mismo | Parentificación (entrevista clínica) |
 | Vínculo | Límites | `limites` | Qué hace cuando alguien cruza un límite suyo: lo dice, calla, se retira o pide ayuda | Entrevista clínica; por definir con los psicólogos |
 | Maltrato | Abuso emocional | `abuso_emocional` | Cuando el padre critica, humilla o chantajea: si el niño lo nombra, a quién busca o si se cierra | Entrevista clínica; por definir con los psicólogos |
-| Vínculo | A quién culpa | `a_quien_culpa` | Cuando algo se rompe: dice que fue él, culpa a otro o no sabe | Atribución de culpa (entrevista clínica) |
+| Vínculo | A quién culpa | `a_quien_culpa` | Cuando algo se rompe: dice que fue él, nombra a otro o calla, y si después se acerca por su cuenta a decirlo | Atribución de culpa (entrevista clínica) |
+
+## Qué trabaja la historia del piloto
+
+El eje es reconocer lo que se siente y hacerse responsable de lo que se hace. Al niño no se le explica: lo vive, y el registro dice cómo. La historia completa está en `docs/diseno.md`.
+
+| Qué trabaja | Dónde | Qué se observa | Base |
+| --- | --- | --- | --- |
+| Ponerle nombre a lo que siente | El examen (`X01`), el nudo en la panza (`D2-parque`), el ensayo (`D4-ensayo`), cada noche | Qué emoción elige, cuál se repite y cuándo la esquiva | Las emociones se sienten en el cuerpo (Nummenmaa et al., 2014) y nombrarlas baja la reacción (Lieberman et al., 2007, con adultos) |
+| Responder por lo que hizo | Ramiro, el vitrolero (de `D1-tienda` a `D6-chuy`), y Nico, a quien le echan la culpa | Si lo dice, a quién, qué día, y si nombra a otro | La culpa lleva a confesar y reparar; la vergüenza, a esconderse (Tangney et al., 2007) |
+| Reparar | Ayudarle a don Chuy; los tenis, el sartén y los trastes | Si lo hace por su cuenta, después del recordatorio o nunca | EAN: afrontamiento centrado en el problema |
+| Recibir una disculpa | Valeria le grita (`D4-ensayo`) y lo reconoce (`D4-parque`) | Qué hace con el coraje, y si dice que todavía lo trae | SDQ (compañeros) |
+| Separar lo que hizo de lo que le hicieron | Las palabras de papá (`E2-02`, `D4-firma-papa`) y las de mamá (`D5-mama`) | Si lo dice, se retira o calla; qué hace con su letrero (`E2-04`); si algo cambia al día siguiente | Entrevista clínica; por definir con los psicólogos |
+| Decir lo que nadie dice | El cuento sin final (`D3-cuentera`) y la cena callada (`D3-cena`) | Cómo cree que acaba: alguien lo dice, va por ayuda, se arregla solo o todos callan | Historia incompleta que el niño termina, como en el SSAP |
+| Buscar a quien lo apoye | La orientadora (`O01`, `D5-orientadora`), Leo y Sam | A quién va sin que nadie lo mande, y a qué adulto nombra como seguro | SSAP; observación en juego terapéutico |
+| Tomar un riesgo | Los globos (`D5-lucia`) | Cuánto sopla, y si cambia después de que uno truena | BART y BART-Y (Lejuez et al., 2002 y 2007) |
+| Cuidarse sin cargar de más | Uno o dos platos (`D2-desayuno`, `D3-desayuno`), el regreso con mamá (`D6-camino`) | Si come, y si atiende a mamá antes que a sí mismo | MNBS-CR; parentificación |
+
+Fuentes: [Lejuez et al., 2002](https://researchconnect.stonybrook.edu/en/publications/evaluation-of-a-behavioral-measure-of-risk-taking-the-balloon-ana/) · [Lejuez et al., 2007](https://researchconnect.stonybrook.edu/en/publications/reliability-and-validity-of-the-youth-version-of-the-balloon-anal/) · [Lieberman et al., 2007](https://pubmed.ncbi.nlm.nih.gov/17576282/) · [Nummenmaa et al., 2014](https://pubmed.ncbi.nlm.nih.gov/24379370/) · [Tangney et al., 2007](https://pmc.ncbi.nlm.nih.gov/articles/PMC3083636/) · [Hillman et al., 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7096589/)
 
 ## De dónde sale cada mecánica
 
@@ -48,7 +66,8 @@ El juego observa 15 áreas agrupadas en tres familias, alineadas con instrumento
 
 ## Límites que el psicólogo debe conocer
 
-- **Es una adaptación nueva.** Observar al niño en escenas de un videojuego no tiene validación previa para 8–12 años. El piloto la debe hacer.
+- **Es una adaptación nueva.** Observar al niño en escenas de un videojuego no tiene validación previa para adolescentes de 12 a 18 años. El piloto la debe hacer.
+- **Las tareas prestadas cambian al entrar al juego.** Los globos son cinco y sin puntos; la prueba para adolescentes usa treinta y da puntos. Las historias incompletas del SSAP se usan con niños más chicos (4 a 11 años en Hillman et al., 2020). Aquí orientan qué observar; no se comparan con sus resultados.
 - **Lo que no reemplaza.** El CBCL se usa con licencia de pago. El SDQ no se puede modificar y su versión electrónica requiere permiso previo. El juego no reproduce ninguno.
 - **Jugar como uno mismo.** El niño juega con un personaje que se parece a él. Eso puede aumentar la identificación y también la tendencia a cuidar lo que hace. El piloto lo debe revisar.
 - **Un solo informante.** Kuhn et al. (2017) encuentran que combinar el reporte del adolescente con el de sus padres detecta mejor, y que si solo se puede uno, debe ser el de los padres. El juego tiene solo el del niño, así que el reporte de un adulto es **indispensable**. Falta el instrumento que usa la coordinación y cómo se llena (`validacion.md`).

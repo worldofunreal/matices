@@ -8,6 +8,30 @@ const ids = (x: string | string[] | undefined): string[] => ([] as string[]).con
 // The days of the story. After them come the free days, all alike (docs/diseno.md).
 export const DIAS = 6;
 
+// The part of the day after crossing a door: leaving the school for the street makes it afternoon, and reaching the house
+// in the afternoon makes it night. Only going to bed moves it on from there (dia.ts).
+export function horaAlCruzar(hora: Hora, desde: string | undefined, lugar: string): Hora {
+  if (hora === "manana" && desde === "escuela_planta_baja" && lugar === "calle") return "tarde";
+  if (hora === "tarde" && lugar === "casa") return "noche";
+  return hora;
+}
+
+// Why a door can't be crossed at this hour, or null: nobody leaves the house at night, and a door may keep hours.
+export function puertaCerrada(hora: Hora, desde: string, horas: string | undefined): "noche" | "cerrado" | null {
+  if (hora === "noche" && desde === "casa") return "noche";
+  return horas && !horas.split(",").includes(hora) ? "cerrado" : null;
+}
+
+// The first place on the shortest way from one to another, over the doors of all maps (contenido.conexiones).
+export function primerPaso(conexiones: Record<string, string[]>, desde: string, meta: string): string | null {
+  const previo = new Map<string, string | null>([[desde, null]]);
+  for (const l of previo.keys()) for (const d of conexiones[l] ?? []) if (!previo.has(d)) previo.set(d, l);
+  if (desde === meta || !previo.has(meta)) return null;
+  let paso = meta;
+  while (previo.get(paso) !== desde) paso = previo.get(paso)!;
+  return paso;
+}
+
 // A free-day scene or objective (`libre`) belongs to every day after the story; the rest to their day, or to any day.
 const deHoy = (x: { dia?: number; libre?: boolean }, dia: number) => (x.libre ? dia > DIAS : x.dia === undefined || x.dia === dia);
 
@@ -22,7 +46,10 @@ const aqui = (x: Escena, historia: Historia, dia: number, hora: Hora, lugar: str
   (x.hora === undefined || x.hora === hora) &&
   !historia.hechas.includes(claveEscena(x, dia)) &&
   (x.si ?? []).every((m) => historia.marcas.includes(m)) &&
-  (x.no ?? []).every((m) => !historia.marcas.includes(m));
+  (x.no ?? []).every((m) => !historia.marcas.includes(m) || dadaPor(x, historia, dia, m));
+
+// A scene left halfway goes on although it already gave a mark it asks not to have.
+const dadaPor = (x: Escena, historia: Historia, dia: number, marca: string) => x.pasos.slice(0, pasoDeEscena(historia, claveEscena(x, dia))).some((p) => p.marca === marca);
 
 // Any one of the scenes in `tras` done is enough; without `tras` a scene can always start.
 export function cumpleTras(tras: string | string[] | undefined, hechas: string[]): boolean {

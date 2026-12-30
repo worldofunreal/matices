@@ -3,6 +3,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Cabeza } from "../lienzo/Personaje";
 import type { Apariencia } from "../personaje/apariencia";
+import { DIAS } from "../datos/progreso";
 import { Icono } from "../ui/iconos";
 import * as K from "./calculos";
 import type { Evento } from "./calculos";
@@ -59,14 +60,14 @@ export function Barras({ filas }: { filas: { nombre: string; valor: number; text
   );
 }
 
-// Three boxes, one per day: the filled ones are the days the child has reached.
+// One box per day of the story: the filled ones are the days the child has reached.
 export function Progreso({ dia, termino }: { dia: number; termino: boolean }) {
   return (
     <div className="progreso">
       <div className="progreso-cajas" aria-hidden="true">
-        {[1, 2, 3].map((d) => <span key={d} className={termino || d <= dia ? "hecho" : undefined} />)}
+        {Array.from({ length: DIAS }, (_, i) => <span key={i} className={termino || i < dia ? "hecho" : undefined} />)}
       </div>
-      <span>{termino ? "Terminó los 3 días" : dia ? `Día ${dia} de 3` : "Apenas empieza"}</span>
+      <span>{termino ? `Terminó los ${DIAS} días` : dia ? (dia > DIAS ? "Días libres" : `Día ${dia} de ${DIAS}`) : "Apenas empieza"}</span>
     </div>
   );
 }

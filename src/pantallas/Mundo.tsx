@@ -1,15 +1,17 @@
 // The world: one place at a time. Walking and running are in mundo/motor.ts; this screen holds
 // the rules: doors and their hours with a sign on each one, the bed, the mirror and what a tap says.
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import contenido, { type Escena } from "virtual:contenido";
 import { cargarMapa, libre, quitarAusentes, visible, refrescarVidaProcedural, type Mapa, type Puerta, type Punto } from "../mundo/mapa";
 import { Motor } from "../mundo/motor";
 import { esVigilante } from "../mundo/vigilancia";
-import { pieza, TINTES } from "../lienzo/arte";
-import { capas, coloresDe } from "../personaje/apariencia";
+import { TINTES } from "../lienzo/arte";
+import type { Gesto } from "../tres/gestos.ts";
+import { elPintor } from "../tres/pintor.ts";
 import { estado, cambiarEstado, type Estado } from "../datos/guardado";
 import { bloqueo, revisarHora, dormir } from "../datos/dia";
-import { escenaPara, objetivoActual, pistaPaso, quedaAlgoCon, sincronizarHistoria, terminarEscena } from "../datos/escenas";
+import { primerPaso } from "../datos/progreso";
+import { aparienciaEnHistoria, escenaPara, objetivoActual, pistaPaso, quedaAlgoCon, sincronizarHistoria, terminarEscena } from "../datos/escenas";
 import { Escena as EscenaEnCurso, type TipoLinea } from "./Escena";
 import { EmpezarDeNuevo } from "./Opciones";
 import { registrar } from "../datos/eventos";
@@ -35,27 +37,6 @@ const ICONOS_LUGAR: Record<string, string> = {
 };
 
 const dentro = (r: { x: number; y: number; w: number; h: number }, x: number, y: number) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
-
-// The first door on the shortest way from one place to another, over the door graph of all maps.
-function primerPaso(desde: string, meta: string): string | null {
-  const previo = new Map<string, string>();
-  const cola = [desde];
-  const vistos = new Set(cola);
-  for (let i = 0; i < cola.length; i++) {
-    const l = cola[i];
-    if (l === meta) break;
-    for (const d of contenido.conexiones[l] ?? [])
-      if (!vistos.has(d)) {
-        vistos.add(d);
-        previo.set(d, l);
-        cola.push(d);
-      }
-  }
-  if (!vistos.has(meta)) return null;
-  let paso = meta;
-  while (previo.get(paso) !== desde) paso = previo.get(paso)!;
-  return paso;
-}
 
 // The sign over a door: where it leads. Inside the same building a place has its inside name ("Patio").
 export const nombreSalida = (desde: string, destino: string) => (desde.split("_")[0] === destino.split("_")[0] && M.lugares_dentro[destino]) || M.lugares[destino];
@@ -104,15 +85,15 @@ function guiaDe(m: Mapa): { x: number; y: number; nombre: string; puerta: string
     }
   }
 
-  for (const p of m.puntos) {
-    if (p.nombre === "calendario") continue;
-    if (escenaPara(m.lugar, p.nombre)) {
-      return { x: p.x, y: p.y, nombre: etiquetaDe(p, m.lugar), puerta: null };
-    }
+  // On the way, whoever or whatever has a scene now, in the order of the story file. A delicate scene is never pointed at.
+  for (const e of contenido.escenas) {
+    if (e.donde !== m.lugar || e.delicada || e.al === "calendario") continue;
+    const p = m.puntos.find((x) => x.nombre === e.al);
+    if (p && escenaPara(m.lugar, e.al) === e) return { x: p.x, y: p.y, nombre: etiquetaDe(p, m.lugar), puerta: null };
   }
 
   if (obj && m.lugar !== obj.lugar) {
-    const paso = primerPaso(m.lugar, obj.lugar);
+    const paso = primerPaso(contenido.conexiones, m.lugar, obj.lugar);
     const puerta = m.puertas.find((p) => p.destino === paso);
     if (puerta) {
       return { x: puerta.x + puerta.w / 2, y: puerta.y + puerta.h / 2, nombre: nombreSalida(m.lugar, puerta.destino), puerta: puerta.nombre };
@@ -120,16 +101,6 @@ function guiaDe(m: Mapa): { x: number; y: number; nombre: string; puerta: string
   }
 
   return null;
-}
-
-function alturaEntidad(pt: Punto): number {
-  const ADULTOS = ["mama", "papa", "maestra", "director", "abuelo", "abuela", "tio", "tia", "don_chuy", "padrastro", "madrastra", "otra_persona"];
-  if (ADULTOS.includes(pt.nombre)) return 82;
-  if (pt.tipo === "npc") return 66;
-  if (pt.tipo === "fauna") return 34;
-  const MUEBLES_ALTOS = ["refrigerador", "ropero", "cama", "tinaco", "arbol", "arbol_grande", "kiosko", "poste"];
-  if (MUEBLES_ALTOS.includes(pt.nombre)) return 66;
-  return 44;
 }
 
 // Where the child starts: the arrival of a door, or where they stopped, or where they put their
@@ -144,24 +115,12 @@ function inicioDe(m: Mapa, e: Estado) {
   return m.inicio;
 }
 
-// Everything the place draws is read before the first frame, so the loop never waits.
-async function cargarArte(m: Mapa, e: Estado) {
-  const piel = e.apariencia.colores.piel ?? 0;
-  await Promise.all([
-    pieza(`lugares/${m.lugar}/fondo`),
-    ...m.puntos.map((p) => (p.piel !== undefined ? pieza(p.arte, { piel: p.piel }) : pieza(p.arte, { tinte: p.tinte }))),
-    ...(m.lugar === "casa" ? contenido.figuras.filter((f) => f.casa).map((f) => pieza(`figuras/${f.id}`, { piel })) : []),
-    ...capas(e.apariencia).map((id) => pieza(id, coloresDe(e.apariencia))),
-  ]);
-}
-
 interface PuntoInteraccion {
   id: string;
   nombre: string;
   tipo: "npc" | "objeto" | "fauna";
   x: number;
   y: number;
-  alto: number;
   icono: string;
   etiqueta: string;
   esGuia: boolean;
@@ -179,7 +138,7 @@ interface SaludoAmbiental {
 }
 
 export function Mundo({ alEspejo }: { alEspejo: () => void }) {
-  const lienzo = useRef<HTMLCanvasElement>(null);
+  const lienzo = useRef<HTMLDivElement>(null);
   const accion = useRef<{
     tocar: (cx: number, cy: number) => void;
     interactuar: (p: Punto) => void;
@@ -192,6 +151,8 @@ export function Mundo({ alEspejo }: { alEspejo: () => void }) {
   const motorRef = useRef<Motor | null>(null);
   // Mi libro, Opciones or the "Quiero hablar" card cover the screen (Siempre.tsx): the world stands still under them.
   const superpuesto = useSuperpuesto();
+  const superpuestoRef = useRef(superpuesto);
+  superpuestoRef.current = superpuesto;
   const [recarga, setRecarga] = useState(0);
   const [cubierto, setCubierto] = useState(true);
   const [burbuja, setBurbuja] = useState<{ id: number; tipo: TipoLinea; clave: string; texto: string; x?: number; y?: number } | null>(null);
@@ -206,6 +167,8 @@ export function Mundo({ alEspejo }: { alEspejo: () => void }) {
   const [corriendo, setCorriendo] = useState(false);
   // A scene of the story is on: the world stands still under it, and the mission shows once it is over.
   const [escena, setEscena] = useState<{ escena: Escena; alFin: (hecha: boolean) => void } | null>(null);
+  const escenaRef = useRef(escena);
+  escenaRef.current = escena;
   const [mision, setMision] = useState<string | null>(() => sincronizarHistoria()?.mision ?? null);
   // The scene with `ensena: salto` is over: the jump is shown beside the button that does it, until the child jumps.
   const [ensenaSalto, setEnsenaSalto] = useState(false);
@@ -255,8 +218,9 @@ export function Mundo({ alEspejo }: { alEspejo: () => void }) {
   }, [emotes]);
 
   useEffect(() => {
-    motorRef.current?.pausar(superpuesto || !!escena);
+    motorRef.current?.pausar(superpuesto || !!escena, !superpuesto);
   }, [superpuesto, escena]);
+  const actuar = useCallback((quien: string, gesto: Gesto, segundos?: number) => motorRef.current?.actuar(quien, gesto, segundos), []);
 
   useEffect(() => {
     if (motorRef.current) motorRef.current.corriendo = corriendo;
@@ -307,8 +271,8 @@ export function Mundo({ alEspejo }: { alEspejo: () => void }) {
       if (ev.target instanceof HTMLInputElement || ev.target instanceof HTMLTextAreaElement) return;
       if (ev.code === "Space" || ev.key === " ") {
         ev.preventDefault();
-        dispararSalto();
-      } else if (ev.code === "KeyZ" || ev.code === "KeyJ" || ev.code === "KeyX" || ev.code === "KeyK") {
+        if (!ev.repeat) dispararSalto();
+      } else if (!ev.repeat && (ev.code === "KeyZ" || ev.code === "KeyJ" || ev.code === "KeyX" || ev.code === "KeyK")) {
         dispararAtaque();
       }
     };
@@ -330,6 +294,8 @@ export function Mundo({ alEspejo }: { alEspejo: () => void }) {
     let corriendoDesde = 0; // when the current run started
     let ultimoChequeoCercanos = 0;
     let conObjetivo = new Set<Punto>(); // the people and animals a main or secondary goal points at right now
+    let nivel2Activos = new Set<string>();
+    let chequeoInicialHecho = false;
     setBurbuja(null);
     setMision(e0.historia.mision);
 
@@ -353,7 +319,8 @@ export function Mundo({ alEspejo }: { alEspejo: () => void }) {
     // A scene starts over the world. When it is over, the mission, family presence and yellow guide update immediately,
     // a changed look is drawn again, any chained "entrar" scene starts, and `alFin` goes on.
     const iniciarEscena = (e: Escena, alFin: (hecha: boolean) => void = () => {}) => {
-      const antes = estado().apariencia;
+      const antes = JSON.stringify(aparienciaEnHistoria());
+      activo?.pausar(true);
       sonarMision();
       setEscena({
         escena: e,
@@ -372,11 +339,10 @@ export function Mundo({ alEspejo }: { alEspejo: () => void }) {
               cicloEscenaRef.current,
               obj?.objeto
             );
-            void cargarArte(mapaActual, estado());
             setMapa({ ...mapaActual, puntos: [...mapaActual.puntos] });
           }
           refrescarGuia();
-          if (estado().apariencia !== antes) setRecarga((r) => r + 1);
+          if (JSON.stringify(aparienciaEnHistoria()) !== antes) setRecarga((r) => r + 1);
           if (hecha && e.ensena === "salto") setEnsenaSalto(true);
           const siguienteEntrar = hecha ? escenaPara(lugarActual, "entrar") : null;
           if (siguienteEntrar) {
@@ -396,7 +362,7 @@ export function Mundo({ alEspejo }: { alEspejo: () => void }) {
         sincronizarHistoria();
         setMision(estado().historia.mision);
         if (fin) return setCartel({ texto: M.fin, final: true });
-        setCartel({ texto: M.dia.replace("{n}", String(dia)) });
+        setCartel({ texto: M.dias[dia - 1] ?? M.dia.replace("{n}", String(dia)) });
         window.setTimeout(() => {
           setCartel(null);
           setRecarga((r) => r + 1);
@@ -406,8 +372,8 @@ export function Mundo({ alEspejo }: { alEspejo: () => void }) {
 
     const usar = (p: Punto) => {
       const e = escenaPara(lugarActual, p.nombre);
-      // A free day's scene at the bed is the last thing before sleeping (docs/diseno.md).
-      if (e?.libre && p.nombre === "cama") return iniciarEscena(e, () => dormirse());
+      // At night the scenes at the bed play one after another and then the child sleeps; a paused one waits for the next touch.
+      if (e && p.nombre === "cama" && estado().hora === "noche") return iniciarEscena(e, (hecha) => hecha && usar(p));
       if (e) return iniciarEscena(e);
       const pista = pistaPaso(lugarActual, p.nombre);
       if (pista) return mostrar("sistema", `mundo.pista.${p.nombre}`, pista, { x: p.x, y: p.y });
@@ -427,6 +393,7 @@ export function Mundo({ alEspejo }: { alEspejo: () => void }) {
       const saludos = M.saludos[p.nombre] ?? M.saludos.vecino_generico ?? ["Buenos días.", "Hola."];
       const i = (estado().visitas[lugarActual] ?? 0) % saludos.length;
       mostrar("dialogo", `mundo.saludos.${p.nombre}.${i}`, saludos[i], { x: p.x, y: p.y });
+      for (const quien of [p, "yo"]) activo?.actuar(quien, "saluda");
     };
 
     const acariciar = (p: Punto) => {
@@ -435,6 +402,8 @@ export function Mundo({ alEspejo }: { alEspejo: () => void }) {
       const saludos = (esGato ? M.saludos.gato : M.saludos.perro) ?? (esGato ? ["¡Miau!"] : ["¡Guau!"]);
       const i = (estado().visitas[lugarActual] ?? 0) % saludos.length;
       mostrar("dialogo", `mundo.animal.${p.nombre}`, saludos[i], { x: p.x, y: p.y });
+      activo?.actuar("yo", "acaricia");
+      activo?.actuar(p, "festeja");
     };
 
     // The scenes of this door play one after another, then the child goes through. A scene with `frena` keeps the
@@ -460,23 +429,23 @@ export function Mundo({ alEspejo }: { alEspejo: () => void }) {
     };
 
     const objInicial = objetivoActual();
-    void cargarMapa(lugarActual, e0.semilla, estado().dia, estado().hora, visitas, cicloEscenaRef.current, objInicial?.objeto).then(async (m) => {
+    void cargarMapa(lugarActual, e0.semilla, estado().dia, estado().hora, visitas, cicloEscenaRef.current, objInicial?.objeto).then((m) => {
+      if (!vivo) return;
       mapaActual = m;
       sincronizarFamiliaEnCasa(m);
       tenirMuebles(m);
       quitarAusentes(m, estado().hora);
-      await cargarArte(m, estado());
-      if (!vivo) return;
       const inicio = inicioDe(m, estado());
       puerta = m.puertas.find((d) => dentro(d, inicio.x, inicio.y - CAIDA))?.nombre ?? null;
       cambiarEstado({ llegada: null, x: Math.round(inicio.x), y: Math.round(inicio.y), visitas: { ...estado().visitas, [lugarActual]: visitas } });
+      if (!elPintor()) return setCubierto(false), setCartel({ texto: M.sin_3d });
       const motor = new Motor({
-        canvas: lienzo.current!,
+        marco: lienzo.current!,
         mapa: m,
         x: inicio.x,
         y: inicio.y,
         dir: estado().direccion,
-        apariencia: estado().apariencia,
+        apariencia: aparienciaEnHistoria(),
         hora: estado().hora,
         alTocar: (cx, cy) => accion.current?.tocar(cx, cy),
         vigila: (p) => esVigilante(p, conObjetivo, estado().historia.marcas),
@@ -495,29 +464,29 @@ export function Mundo({ alEspejo }: { alEspejo: () => void }) {
             corriendoDesde = 0;
           }
 
-          if (ahora - ultimoChequeoCercanos > 120 && !superpuesto && !escena) {
+          if (ahora - ultimoChequeoCercanos > 120 && !motor.pausado && !superpuestoRef.current && !escenaRef.current) {
             ultimoChequeoCercanos = ahora;
             const obj = objetivoActual();
             const nuevos: PuntoInteraccion[] = [];
 
             for (const pt of m.puntos) {
               if (!visible(pt, estado().hora)) continue;
+              const id = `${pt.nombre}_${pt.x}_${pt.y}`;
               const dist = Math.hypot(pt.x - motor.x, pt.y - motor.y);
               const esGuia = obj?.lugar === lugarActual && obj?.objeto === pt.nombre;
               const tieneEscena = !!escenaPara(lugarActual, pt.nombre);
-              const estaCerca = dist <= 75;
+              const estaCerca = nivel2Activos.has(id) ? dist <= 88 : dist <= 75;
 
               // Nivel 1: Objetivo Principal activo de la historia
               if (esGuia) {
                 const icono = pt.tipo === "npc" ? "💬" : "✨";
                 const etiqueta = etiquetaDe(pt, lugarActual);
                 nuevos.push({
-                  id: `${pt.nombre}_${pt.x}_${pt.y}`,
+                  id,
                   nombre: pt.nombre,
                   tipo: pt.tipo,
                   x: pt.x,
                   y: pt.y,
-                  alto: alturaEntidad(pt) + 12,
                   icono,
                   etiqueta,
                   esGuia: true,
@@ -533,12 +502,11 @@ export function Mundo({ alEspejo }: { alEspejo: () => void }) {
 
                 const etiqueta = etiquetaDe(pt, lugarActual);
                 nuevos.push({
-                  id: `${pt.nombre}_${pt.x}_${pt.y}`,
+                  id,
                   nombre: pt.nombre,
                   tipo: pt.tipo,
                   x: pt.x,
                   y: pt.y,
-                  alto: alturaEntidad(pt) + 10,
                   icono,
                   etiqueta,
                   esGuia: false,
@@ -555,6 +523,7 @@ export function Mundo({ alEspejo }: { alEspejo: () => void }) {
                   const saludos = M.saludos[pt.nombre] ?? M.saludos.vecino_generico ?? ["¡Hola!"];
                   const idx = (estado().visitas[lugarActual] ?? 0) % saludos.length;
                   const texto = saludos[idx];
+                  motor.actuar(pt, "saluda");
                   setSaludoAmbiental({ id: pt.nombre, quien: M.nombres[pt.nombre] ?? "Vecino", texto, x: pt.x, y: pt.y });
                   clearTimeout(temporizadorSaludo.current);
                   temporizadorSaludo.current = window.setTimeout(() => setSaludoAmbiental(null), 2800);
@@ -562,9 +531,12 @@ export function Mundo({ alEspejo }: { alEspejo: () => void }) {
               }
             }
 
-            if (nuevos.some((n) => n.nivel === 2 && !emotes.some((e) => e.id === n.id))) {
+            const nuevosNivel2 = new Set(nuevos.filter((n) => n.nivel === 2).map((n) => n.id));
+            if (chequeoInicialHecho && [...nuevosNivel2].some((id) => !nivel2Activos.has(id))) {
               sonarProximidad();
             }
+            nivel2Activos = nuevosNivel2;
+            chequeoInicialHecho = true;
 
             conObjetivo = new Set(nuevos.map((n) => n.punto));
             setEmotes((prev) => {
@@ -585,6 +557,24 @@ export function Mundo({ alEspejo }: { alEspejo: () => void }) {
                 resultado.push({ ...n, fase: "entrando" });
               }
 
+              if (
+                resultado.length === prev.length &&
+                resultado.every((r, idx) => {
+                  const p = prev[idx];
+                  return (
+                    r.id === p.id &&
+                    r.fase === p.fase &&
+                    r.nivel === p.nivel &&
+                    r.esGuia === p.esGuia &&
+                    r.x === p.x &&
+                    r.y === p.y &&
+                    r.icono === p.icono
+                  );
+                })
+              ) {
+                return prev;
+              }
+
               return resultado;
             });
           }
@@ -594,10 +584,17 @@ export function Mundo({ alEspejo }: { alEspejo: () => void }) {
       activo = motor;
       motorRef.current = motor;
       const alEntrar = escenaPara(lugarActual, "entrar");
-      if (alEntrar) iniciarEscena(alEntrar);
+      // The story opens with the title of its first day, like every day after it (dormirse).
+      if (alEntrar && visitas === 1 && lugarActual === "casa" && estado().dia === 1) {
+        setCartel({ texto: M.dias[0] });
+        window.setTimeout(() => {
+          setCartel(null);
+          if (vivo) iniciarEscena(alEntrar);
+        }, 2500);
+      } else if (alEntrar) iniciarEscena(alEntrar);
       const g = guiaDe(m);
       motor.guia = g;
-      motor.pausar(superpuesto);
+      motor.pausar(superpuestoRef.current || !!alEntrar || !!escenaRef.current);
       accion.current = {
         tocar: (cx, cy) => {
           if (motor.pausado) return;
@@ -659,7 +656,7 @@ export function Mundo({ alEspejo }: { alEspejo: () => void }) {
 
   return (
     <main className="mundo" style={{ "--fuerza": fuerza } as CSSProperties}>
-      <canvas ref={lienzo} className="mundo-lienzo" />
+      <div ref={lienzo} className="mundo-lienzo" />
 
       {/* A nameplate under each person here, and under an animal or object only while the main goal points at it. */}
       {mapa && mapa.puntos.filter((p) => (p.tipo === "npc" || esObjetivo(p, guia)) && visible(p, estado().hora)).map((p, i) => (
@@ -679,7 +676,7 @@ export function Mundo({ alEspejo }: { alEspejo: () => void }) {
       {mapa?.puertas.map((d) => {
         const cerrada = !!bloqueo(mapa.lugar, d.horas);
         return (
-          <div key={d.nombre} className={`letrero${cerrada ? " cerrada" : ""}${guia?.puerta === d.nombre ? " guia" : ""}`} data-mundo-x={d.x + d.w / 2} data-mundo-y={d.y + d.h / 2} aria-hidden="true">
+          <div key={d.nombre} className={`letrero${cerrada ? " cerrada" : ""}${guia?.puerta === d.nombre ? " guia" : ""}`} data-mundo-x={d.x + d.w / 2} data-mundo-y={d.y + d.h / 2} data-mundo-alto={1.5} aria-hidden="true">
             <span>
               {cerrada && Icono.candado}
               {nombreSalida(mapa.lugar, d.destino)}
@@ -687,7 +684,12 @@ export function Mundo({ alEspejo }: { alEspejo: () => void }) {
           </div>
         );
       })}
-      {/* Edge arrow text when the guided target is outside the screen */}
+      {/* Edge arrow and its text when the guided target is outside the screen */}
+      <div className="flecha-guia" data-punta hidden aria-hidden="true">
+        <svg viewBox="-20 -20 40 40">
+          <path d="M18 0L-12 -11L-5 0L-12 11Z" />
+        </svg>
+      </div>
       <div className="letrero guia flecha-texto" data-flecha hidden aria-hidden="true">
         <span>{guia?.nombre}</span>
       </div>
@@ -698,7 +700,8 @@ export function Mundo({ alEspejo }: { alEspejo: () => void }) {
           key={`emote_${p.id}`}
           className={`contenedor-emote fase-${p.fase ?? "staged"}`}
           data-mundo-x={p.x}
-          data-mundo-y={p.y - p.alto}
+          data-mundo-y={p.y}
+          data-mundo-sobre
         >
           <button
             type="button"
@@ -721,7 +724,8 @@ export function Mundo({ alEspejo }: { alEspejo: () => void }) {
         <div
           className="globo-figura-mundo"
           data-mundo-x={saludoAmbiental.x}
-          data-mundo-y={saludoAmbiental.y - 52}
+          data-mundo-y={saludoAmbiental.y}
+          data-mundo-sobre
           role="status"
         >
           <div className="globo-figura-caja panel panel-compacto">
@@ -782,7 +786,8 @@ export function Mundo({ alEspejo }: { alEspejo: () => void }) {
           key={burbuja.id}
           className="globo-figura-mundo"
           data-mundo-x={burbuja.x}
-          data-mundo-y={burbuja.y - 48}
+          data-mundo-y={burbuja.y}
+          data-mundo-sobre
           role="status"
         >
           <div className="globo-figura-caja panel panel-compacto" data-tipo={burbuja.tipo}>
@@ -798,7 +803,7 @@ export function Mundo({ alEspejo }: { alEspejo: () => void }) {
       ))}
 
       {/* keyed by scene: a scene chained right after another starts from its first step */}
-      {escena && <EscenaEnCurso key={escena.escena.id} escena={escena.escena} alTerminar={escena.alFin} />}
+      {escena && <EscenaEnCurso key={escena.escena.id} escena={escena.escena} alTerminar={escena.alFin} actuar={actuar} />}
       {anuncioLugar && !escena && (
         <aside key={anuncioLugar.id} className="banner-ubicacion" role="status" aria-live="polite">
           <span className="banner-ubicacion-icono" aria-hidden="true">{anuncioLugar.icono}</span>

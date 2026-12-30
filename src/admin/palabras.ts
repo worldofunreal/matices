@@ -33,7 +33,7 @@ export const lugar = (id = "—") => pantallas.get(id) ?? legible(id);
 export function avanceMinijuego(p: Record<string, unknown> | null) {
   if (!p) return "—";
   const etapa = typeof p.etapa === "string" ? p.etapa.replaceAll("_", " ") : "avance";
-  const claves = ["respondidas", "aciertos", "selecciones", "seleccionados", "intentos", "fallos", "ronda", "porcentaje", "presiones", "trazos", "puntos"];
+  const claves = ["respondidas", "aciertos", "selecciones", "seleccionados", "intentos", "fallos", "ronda", "porcentaje", "presiones", "trazos", "puntos", "limpias", "amarrados", "tronados", "soplos"];
   const datos = claves.filter((k) => typeof p[k] === "number").map((k) => `${k}: ${p[k]}`);
   return [etapa, ...datos].join(" · ");
 }

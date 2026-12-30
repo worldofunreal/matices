@@ -67,6 +67,7 @@ escena:
     don_chuy: "Don Chuy"
     clara: "Clara"
     cuentera: "La Cuentera"
+    nico: "Nico"
   seguir: "Seguir"
   omitir: "Omitir"
   pausar: "Pausar"
@@ -80,8 +81,11 @@ mundo:
   noche: "Ya es de noche. Me quedo en casa."
   dormir: "A dormir."
   dia: "Día {n}"
+  # El título con que empieza cada día de la historia. Los días libres usan `dia`.
+  dias: ["Lunes: Ramiro", "Martes: Se busca", "Miércoles: El elefante", "Jueves: El ensayo", "Viernes: La última página", "Sábado: La kermés"]
   fin: "Aquí termina la historia. Puedes seguir jugando a tu ritmo."
   seguir_jugando: "Seguir jugando"
+  sin_3d: "Este navegador no puede dibujar el juego. Pide a un adulto que active la aceleración de gráficos."
   ensena_salto: "Toca este botón para saltar."
   ensena_salto_teclado: "Toca este botón o presiona Espacio para saltar."
   saludos:
@@ -97,7 +101,7 @@ mundo:
     companero_3: ["Hola.", "¿Juegas fut?"]
     companero_4: ["Hola.", "Ya casi es la salida."]
     don_chuy: ["Buenas.", "Llegaron paletas nuevas."]
-    clara: ["Bienvenido a la biblioteca.", "Los libros de cuentos están arriba."]
+    clara: ["Te doy la bienvenida a la biblioteca.", "Los libros de cuentos están arriba."]
     cuentera: ["Hola. Aquí vengo a leer.", "Te veo por aquí."]
     orientadora: ["Buenos días.", "Mi oficina está en la planta baja."]
     mama: ["¡Buenos días! Ven a platicar al comedor.", "Buenos días, ven al comedor."]
@@ -166,6 +170,7 @@ mundo:
       asta: "La bandera."
       jardinera: "Una jardinera."
       aro_basquet: "La canasta de básquet."
+      puesto: "Un puesto de la kermés."
     parque:
       fuente: "La fuente."
       kiosko: "El kiosko."

@@ -1,6 +1,8 @@
-# Escenas del demo: el guion de Dayana (RPG_Salud_Mental_Guiones_Arte.pdf) hecho datos. Formato y
-# reglas en contenido/README.md; códigos de las opciones en contenido/codigos.md.
+# La historia del piloto: una semana de escuela rumbo a la kermés del sábado. Dos hilos la recorren: lo que el
+# personaje rompe (y puede reconocer y reparar) y lo que le hacen (y no le toca arreglar). Formato y reglas en
+# contenido/README.md; códigos y emociones de las opciones en contenido/codigos.md; qué observa cada día en docs/diseno.md.
 escenas:
+  # Día 1, lunes: Ramiro.
   - id: T03
     nombre: Despertar en la habitación
     donde: casa
@@ -8,94 +10,70 @@ escenas:
     dia: 1
     hora: manana
     ensena: salto
-    areas:
-      - necesidades_fisicas
+    areas: [necesidades_fisicas]
     pasos:
-      - de: pensamiento
-        texto: No he comido nada. Voy a la cocina a ver qué hay de desayunar.
+      - { de: pensamiento, texto: "Lunes. No he comido nada. A ver qué hay en la cocina." }
   - id: T04
     nombre: El calendario de pared
     donde: casa
     al: calendario
     dia: 1
     hora: manana
-    areas:
-      - escuela_aprendizaje
+    areas: [escuela_aprendizaje]
     pasos:
-      - de: pensamiento
-        texto: Hoy es jueves. Me toca clase de educación física.
-      - marca: vio_calendario
+      - { de: pensamiento, texto: "El sábado está encerrado en rojo, tres veces: KERMÉS." }
   - id: T05
     nombre: Conversación con la madre
     donde: casa
     al: mama
     dia: 1
     hora: manana
-    no:
-      - saco_huevos
-    areas:
-      - necesidades_fisicas
-      - pedir_ayuda
-      - apoyo_emocional
+    no: [saco_huevos]
+    areas: [necesidades_fisicas, pedir_ayuda, apoyo_emocional]
     pasos:
-      - de: madre
-        texto: ¡Buenos días! Se me hizo un poco tarde y ya salgo a trabajar.
-      - de: yo
-        texto: Buenos días, mamá. ¿Dejaste algo listo para desayunar?
-      - de: madre
-        texto: Hay huevos en la cocina. Prepárate algo rápido antes de irte.
+      - { de: madre, texto: "¡Buenos días! Se me hizo un poco tarde y ya salgo a trabajar.", gesto: saluda }
+      - { de: yo, texto: "Buenos días, mamá. ¿Dejaste algo listo para desayunar?" }
+      - { de: madre, texto: "Hay huevos en la cocina. Prepárate algo rápido antes de irte." }
       - titulo: ¿Qué le respondes?
         opciones:
-          - - ACEPTA
-            - Está bien, mamá. Que te vaya bien.
-            - Gracias. Nos vemos más tarde.
-          - - PREGUNTA
-            - ¿Mañana podemos desayunar juntos?
-            - Voy a intentar organizarme, ¿sí?
-          - - PIDE_AYUDA
-            - ¿Podrías ayudarme antes de irte?
-            - Hoy ya no alcanzo. Dejé todo en la cocina.
-          - - EXPRESA_MALESTAR
-            - No tengo muchas ganas de cocinar.
-            - Hay algo sencillo en la cocina. Al rato hablamos.
-      - de: pensamiento
-        texto: Últimamente mamá no tiene tiempo para desayunar conmigo.
-      - marca: hablo_mama
+          - [ACEPTA, "Está bien, mamá. Que te vaya bien.", "Gracias. Nos vemos más tarde."]
+          - [PREGUNTA, "¿Mañana podemos desayunar juntos?", "Voy a intentar organizarme, ¿sí?"]
+          - [PIDE_AYUDA, "¿Podrías ayudarme antes de irte?", "Hoy ya no alcanzo. Dejé todo en la cocina."]
+          - [EXPRESA_MALESTAR, "No tengo muchas ganas de cocinar.", "Hay algo sencillo en la cocina. Al rato hablamos."]
+      - { de: pensamiento, texto: "Últimamente mamá no tiene tiempo para desayunar conmigo." }
+      - { marca: hablo_mama }
   - id: T05b
     nombre: Conversación con la madre, con los huevos ya sacados
     donde: casa
     al: mama
     dia: 1
     hora: manana
-    si:
-      - saco_huevos
-    no:
-      - hablo_mama
-    areas:
-      - necesidades_fisicas
-      - apoyo_emocional
+    si: [saco_huevos]
+    no: [hablo_mama]
+    areas: [necesidades_fisicas, pedir_ayuda, apoyo_emocional]
     pasos:
-      - de: madre
-        texto: ¡Buenos días! Veo que ya sacaste los huevos. Prepárate algo rápido antes de irte.
-      - de: yo
-        texto: Gracias, mamá. Ya casi estoy list{o} para salir.
-      - de: pensamiento
-        texto: Mamá tampoco se sienta a desayunar conmigo. Ya tengo con qué desayunar.
-      - marca: hablo_mama
+      - { de: madre, texto: "¡Buenos días! Se me hizo un poco tarde y ya salgo a trabajar.", gesto: saluda }
+      - { de: yo, texto: "Buenos días, mamá. Ya encontré los huevos." }
+      - { de: madre, texto: "Qué bueno. No te vayas sin comer algo." }
+      - titulo: ¿Qué le respondes?
+        opciones:
+          - [ACEPTA, "Está bien, mamá. Que te vaya bien.", "Gracias. Nos vemos más tarde."]
+          - [PREGUNTA, "¿Mañana podemos desayunar juntos?", "Voy a intentar organizarme, ¿sí?"]
+          - [PIDE_AYUDA, "¿Podrías ayudarme antes de irte?", "Hoy ya no alcanzo. Dejé todo en la cocina."]
+          - [EXPRESA_MALESTAR, "No me gusta desayunar sin ti.", "A mí tampoco. Al rato hablamos."]
+      - { de: pensamiento, texto: "Últimamente mamá no tiene tiempo para desayunar conmigo." }
+      - { marca: hablo_mama }
   - id: T06
     nombre: El refrigerador
     donde: casa
     al: refrigerador
     dia: 1
     hora: manana
-    areas:
-      - necesidades_fisicas
+    areas: [necesidades_fisicas]
     pasos:
-      - minijuego: refri
-      - de: sistema
-        titulo: Huevos listos
-        texto: Encontraste los huevos. Ahora puedes cocinarlos en la estufa.
-      - marca: saco_huevos
+      - { minijuego: refri }
+      - { de: sistema, titulo: "Huevos listos", texto: "Encontraste los huevos. Ahora puedes cocinarlos en la estufa." }
+      - { marca: saco_huevos }
   - id: T07
     nombre: Preparar el desayuno
     donde: casa
@@ -103,18 +81,11 @@ escenas:
     dia: 1
     hora: manana
     tras: T06
-    areas:
-      - necesidades_fisicas
-      - apoyo_emocional
+    areas: [necesidades_fisicas, apoyo_emocional]
     pasos:
-      - minijuego: estufa
-      - de: pensamiento
-        texto: Hoy tampoco alcanzó a sentarse conmigo a la mesa.
-      - de: pensamiento
-        texto: Mejor termino de comer rápido para no llegar tarde a clases.
-      - de: sistema
-        titulo: Alarma escolar
-        texto: "Sonó la alarma: es hora de ponerte el uniforme en tu cuarto."
+      - { minijuego: estufa }
+      - { de: pensamiento, texto: "Hoy tampoco alcanzó a sentarse conmigo a la mesa. Me lo como de pie, en cuatro mordidas." }
+      - { de: sistema, titulo: "Alarma escolar", texto: "Sonó la alarma: es hora de ponerte el uniforme en tu cuarto." }
   - id: T08
     nombre: Elegir la ropa
     donde: casa
@@ -122,157 +93,110 @@ escenas:
     dia: 1
     hora: manana
     tras: T07
-    areas:
-      - conducta
-      - escuela_aprendizaje
+    areas: [conducta, escuela_aprendizaje]
     pasos:
-      - minijuego: ropero
+      - { minijuego: ropero }
   - id: R-estufa
     nombre: Antes de salir, la estufa prendida
     donde: casa
     al: salir:calle
-    si:
-      - estufa_prendida
-    no:
-      - estufa_apagada
+    si: [estufa_prendida]
+    no: [estufa_apagada]
     frena: true
     pasos:
-      - de: pensamiento
-        texto: Dejé la lumbre prendida en la cocina. Debo apagarla antes de salir.
+      - { de: pensamiento, texto: "Dejé la lumbre prendida en la cocina. Debo apagarla antes de salir." }
   - id: A-estufa
     nombre: Apagar la estufa
     donde: casa
     al: estufa
-    si:
-      - estufa_prendida
-    no:
-      - estufa_apagada
+    si: [estufa_prendida]
+    no: [estufa_apagada]
+    areas: [conducta]
     pasos:
-      - de: pensamiento
-        texto: Giro la perilla y apago la estufa.
-      - marca: estufa_apagada
+      - { de: pensamiento, texto: "Giro la perilla y apago la estufa." }
+      - { marca: estufa_apagada }
   - id: C-estufa
     nombre: Al volver, la comida quemada
     donde: casa
     al: entrar
     hora: noche
-    si:
-      - estufa_prendida
-    no:
-      - consecuencia_estufa
-      - estufa_apagada
+    si: [estufa_prendida]
+    no: [consecuencia_estufa, estufa_apagada]
     pasos:
-      - efecto: inquietud
-      - de: pensamiento
-        texto: Huele a humo en toda la casa. El sartén se quemó en la estufa.
-      - de: mensaje_mama
-        texto: Me avisaron del humo y vine a apagar la estufa. Límpialo, por favor.
-      - marca: estufa_apagada
-      - marca: consecuencia_estufa
+      - { efecto: inquietud }
+      - { de: pensamiento, texto: "Huele a humo en toda la casa. El sartén se quemó en la estufa." }
+      - { de: mensaje_mama, texto: "Me avisaron del humo y vine a apagar la estufa. Ahí quedó el sartén." }
+      - { marca: estufa_apagada }
+      - { marca: consecuencia_estufa }
   - id: L-sarten
     nombre: Lavar el sartén quemado
     donde: casa
     al: fregadero
-    si:
-      - consecuencia_estufa
-    no:
-      - limpio_estufa
+    si: [consecuencia_estufa]
+    no: [limpio_estufa]
+    areas: [conducta]
     pasos:
-      - de: pensamiento
-        texto: Pongo jabón y lavo el sartén quemado en el fregadero.
-      - marca: limpio_estufa
+      - { minijuego: lavar_sarten }
+      - { marca: limpio_estufa }
+      - { de: pensamiento, texto: "Salió casi todo. Lo demás ya es parte del sartén." }
   - id: R-sarten
     nombre: Antes de salir, el sartén quemado
     donde: casa
     al: salir:calle
-    si:
-      - consecuencia_estufa
-    no:
-      - limpio_estufa
+    si: [consecuencia_estufa]
+    no: [limpio_estufa]
     frena: true
     pasos:
-      - de: pensamiento
-        texto: Antes de salir a la calle, tengo que lavar el sartén quemado.
+      - { de: pensamiento, texto: "El sartén quemado sigue en el fregadero. Esperándome." }
   - id: C-sarten
-    nombre: Al volver, el sartén sin lavar
+    nombre: Al otro día, el sartén sin lavar
     donde: casa
     al: entrar
-    si:
-      - consecuencia_estufa
-    no:
-      - limpio_estufa
-    pasos:
-      - de: pensamiento
-        texto: El sartén quemado sigue en el fregadero.
-  - id: T09
-    nombre: Salir de casa
-    donde: casa
-    al: salir:calle
-    dia: 1
     hora: manana
-    tras: T08
-    areas:
-      - escuela_aprendizaje
+    si: [consecuencia_estufa]
+    no: [limpio_estufa]
     pasos:
-      - de: pensamiento
-        texto: Hoy veré cómo va el día con mis compañeros.
-      - de: sistema
-        titulo: Camino libre
-        texto: Ya puedes explorar el pueblo, platicar con gente y entrar a la escuela.
+      - { de: pensamiento, texto: "El sartén quemado amaneció en el fregadero. Me está viendo." }
   - id: U01a
-    nombre: Revisión del uniforme, con ropa de deporte
+    nombre: Revisión del uniforme, con el uniforme
     donde: escuela_planta_baja
     al: entrar
     dia: 1
     hora: manana
-    si:
-      - ropa_deporte
-    areas:
-      - escuela_aprendizaje
-      - conducta
+    no: [ropa_deporte, ropa_casual]
+    areas: [escuela_aprendizaje, conducta]
     pasos:
-      - de: lucia
-        texto: ¡Buenos días! ¿Vienes list{o} para educación física?
+      - { de: lucia, texto: "Buenos días. Es lunes: honores a la bandera. Ni un chicle.", gesto: saluda }
+      - { marca: uniforme_revisado }
   - id: U01b
     nombre: Revisión del uniforme, con otra ropa
     donde: escuela_planta_baja
     al: entrar
     dia: 1
     hora: manana
-    no:
-      - ropa_deporte
-    areas:
-      - conducta
-      - escuela_aprendizaje
-      - prosocial
+    no: [ropa_uniforme, uniforme_revisado]
+    areas: [escuela_aprendizaje, conducta]
     pasos:
-      - de: lucia
-        texto: Buenos días. Hoy toca educación física. Si no trajiste ropa deportiva, puedes jugar con la ropa que traes.
+      - { de: lucia, texto: "Buenos días. Hoy tocaba uniforme.", gesto: saluda }
       - titulo: ¿Qué le respondes a la maestra?
         opciones:
-          - - ACEPTA
-            - Sí, quiero participar.
-            - Te explico la actividad.
-          - - PREGUNTA
-            - ¿Qué puedo hacer sin cambiarme?
-            - Puedes ayudar a contar puntos y pasar balones.
-          - - EVITA
-            - Prefiero quedarme en mi lugar.
-            - De acuerdo. Puedes ver desde la banca.
+          - [CUENTA, "No me dio tiempo.", "Pasa. Mañana lo platicamos."]
+          - [PREGUNTA, "¿Puedo pasar así?", "Sí, pasa. Hay honores a la bandera."]
+          - [POSPONE, "¿Se lo explico al rato?", "Al rato, entonces."]
+          - [CALLA, "Acomodarme la ropa y pasar.", "Buenos días, otra vez."]
+      - { marca: uniforme_revisado }
   - id: R01
     nombre: Primer recreo
     donde: escuela_planta_baja
     al: entrar
     dia: 1
     hora: manana
-    tras:
-      - U01a
-      - U01b
-    areas:
-      - companeros
+    tras: [U01a, U01b]
+    areas: [companeros]
     pasos:
-      - de: pensamiento
-        texto: Todavía no conozco bien a nadie aquí. Voy a buscar con quién hablar.
+      - { de: lucia, texto: "El sábado es la kermés. Valeria, Leo y Sam ponen puesto. Cada puesto lleva su letrero." }
+      - { de: lucia, texto: "Mañana me dicen con quién van. Ahora sí: recreo." }
+      - { de: pensamiento, texto: "Tres puestos. A ver de qué se trata cada uno." }
   - id: R02-valeria
     nombre: Valeria y la cuerda
     donde: escuela_planta_baja
@@ -282,41 +206,19 @@ escenas:
     tras: R01
     sugerida: true
     saltable: true
-    areas:
-      - companeros
-      - prosocial
+    areas: [companeros, prosocial]
     pasos:
-      - de: valeria
-        texto: ¡Hola! Nos falta una persona para saltar la cuerda. ¿Quieres jugar?
-      - titulo: ¿Entras a jugar con Valeria?
+      - { de: valeria, texto: "Mi puesto es La Cuerda Imposible. Nadie pasa de cinco. Bueno, yo sí." }
+      - titulo: ¿Le entras a la cuerda?
         opciones:
-          - - ACEPTA
-            - ¡Claro! ¿Cómo van las reglas?
-            - Solo saltas al ritmo. ¿Entras?
-          - - ACEPTA
-            - No juego muy bien, pero le entro.
-            - No pasa nada. Aquí te enseñamos.
-          - - POSPONE
-            - Tal vez al rato.
-            - Está bien. Aquí seguimos jugando.
-            - cierra
-      - minijuego: cuerda
-      - de: valeria
-        texto: ¡Estuvo divertido! ¿Jugamos juntos en el recreo de mañana?
-      - titulo: ¿Qué le dices a Valeria?
-        opciones:
-          - - ACEPTA
-            - Sí, me gustaría jugar otra vez.
-            - Te busco en el patio.
-          - - PROPONE
-            - Podemos probar otro juego.
-            - ¿Cuál se te ocurre?
-          - - EVITA
-            - A veces prefiero caminar, pero platicamos.
-            - Claro, cuando quieras.
-      - marca: conocio_valeria
+          - [ACEPTA, "A ver, pásame la cuerda.", "Brinca cuando llegue abajo. No antes."]
+          - [PREGUNTA, "¿Y si me caigo?", "Te paras y ya. El piso no muerde."]
+          - [POSPONE, "Al rato.", "Va. La cuerda no se cansa. Yo tampoco.", cierra]
+      - { minijuego: cuerda }
+      - { marca: conocio_valeria }
+      - { de: valeria, texto: "¡Cinco! Mi récord es de cuarenta y tres. Cuarenta y cuatro, si cuentas el del susto.", gesto: brinca }
   - id: R02-leo
-    nombre: Leo y el dibujo
+    nombre: Leo y los retratos
     donde: escuela_planta_baja
     al: companero_2
     dia: 1
@@ -324,28 +226,19 @@ escenas:
     tras: R01
     sugerida: true
     saltable: true
-    areas:
-      - companeros
-      - prosocial
+    areas: [companeros, prosocial]
     pasos:
-      - de: leo
-        texto: Estoy pintando este dibujo del patio. ¿Me ayudas a terminarlo?
-      - titulo: ¿Ayudas a Leo con el dibujo?
+      - { de: leo, texto: "Voy a hacer retratos. Dibujo a la gente como animal. A Valeria, correcaminos. No le digas." }
+      - titulo: ¿Dibujas con Leo?
         opciones:
-          - - ACEPTA
-            - Sí, me gusta mucho dibujar.
-            - Pinta el cielo y las bancas.
-          - - PREGUNTA
-            - ¿Qué estás dibujando?
-            - Un paisaje del patio con la cancha de básquet.
-          - - EVITA
-            - Prefiero seguir caminando.
-            - Está bien. Aquí me quedo dibujando.
-            - cierra
-      - minijuego: dibujo
-      - marca: conocio_leo
+          - [ACEPTA, "Dibujo contigo.", "Toma. Este color casi no lo mordí."]
+          - [PREGUNTA, "¿Y yo qué animal soy?", "Todavía no sé. Dibuja algo y te digo."]
+          - [POSPONE, "Luego vengo.", "Va. Aquí ando, borrando.", cierra]
+      - { minijuego: dibujo }
+      - { marca: conocio_leo }
+      - { de: leo, texto: "Eso es un… No me digas. Me gusta la duda." }
   - id: R02-sam
-    nombre: Sam y la libreta perdida
+    nombre: Sam y las cosas perdidas
     donde: escuela_planta_baja
     al: companero_3
     dia: 1
@@ -353,555 +246,722 @@ escenas:
     tras: R01
     sugerida: true
     saltable: true
-    areas:
-      - companeros
-      - prosocial
-      - escuela_aprendizaje
+    areas: [companeros, prosocial]
     pasos:
-      - de: sam
-        texto: Encontré algo en el patio. Alguien perdió su libreta de apuntes.
-      - titulo: ¿Ayudas a Sam a investigar?
+      - { de: sam, texto: "Shh. Estoy investigando. Alguien perdió tres cosas.", gesto: shh }
+      - { de: sam, texto: "Mi puesto es de tesoros escondidos. Necesito práctica." }
+      - titulo: ¿Le ayudas a Sam?
         opciones:
-          - - ACEPTA
-            - Vamos a buscar de quién es.
-            - Revisemos las pistas juntos.
-          - - PREGUNTA
-            - ¿Dónde la viste?
-            - Junto a la jardinera, cerca de la canasta.
-          - - EVITA
-            - Ahorita tengo otra cosa que hacer.
-            - Sale. Te aviso si encuentro al dueño.
-            - cierra
-      - minijuego: pistas
-      - marca: conocio_sam
-  - id: C03
-    nombre: ¿Me ayudas con las compras?
+          - [ACEPTA, "Te ayudo a buscar.", "Ojos abiertos."]
+          - [PREGUNTA, "¿Por qué hablas bajito?", "Porque así hablan los detectives."]
+          - [POSPONE, "Ahorita no.", "Sospechoso. Pero va.", cierra]
+      - { minijuego: pistas }
+      - { marca: conocio_sam }
+      - { de: sam, texto: "Caso resuelto. Duró poquito, pero fue bonito." }
+  - id: D1-tiro
+    nombre: El tiro libre
     donde: calle
     al: entrar
     dia: 1
     hora: tarde
-    areas:
-      - prosocial
-      - cuidar_de_mas
-      - supervision
+    areas: [conducta, a_quien_culpa]
     pasos:
-      - de: madre
-        texto: ¿Me ayudas a comprar? Faltan cosas para la comida en la tiendita.
-      - titulo: ¿Qué le dices a mamá?
+      - { de: nico, texto: "¡Ey! Tiro libre. Tú le pegas.", gesto: senala }
+      - { de: nico, texto: "Con todo. ¿Qué es lo peor que puede pasar?" }
+      - { minijuego: balonazo }
+      - { marca: rompio_ramiro }
+      - { marca: tenis_rojos }
+      - { efecto: inquietud }
+      - { de: pensamiento, texto: "El mejor tiro de mi vida. Lástima de dirección." }
+      - { de: nico, texto: "¡Se metió a la tiendita! ¡Rompiste a Ramiro! ¡Córrele!", gesto: susto }
+      - { de: pensamiento, texto: "¿Quién es Ramiro? ¿Y por qué mis tenis ya son rojos?" }
+  - id: C03
+    nombre: Lo de la cena
+    donde: calle
+    al: entrar
+    dia: 1
+    hora: tarde
+    tras: D1-tiro
+    areas: [supervision, cuidar_de_mas]
+    pasos:
+      - { de: mensaje_mama, texto: "¿Traes lo de la cena? Con don Chuy, que te queda de paso." }
+      - { de: pensamiento, texto: "Don Chuy. La tiendita. Claro. Tenía que ser." }
+  - id: D1-tienda
+    nombre: ¿Quién rompió a Ramiro?
+    donde: tiendita
+    al: entrar
+    dia: 1
+    hora: tarde
+    si: [rompio_ramiro]
+    areas: [a_quien_culpa, conducta, prosocial]
+    pasos:
+      - { de: don_chuy, texto: "Cuidado donde pisas. Hay vidrio y hay jamaica." }
+      - { de: don_chuy, texto: "Era Ramiro, mi vitrolero. Veinte años sirviendo agua." }
+      - { de: pensamiento, texto: "Le puso nombre. Rompí algo que tenía nombre." }
+      - { de: don_chuy, texto: "En fin. ¿Qué te doy?" }
+      - { minijuego: tienda }
+      - { de: don_chuy, texto: "Entró un balón volando. ¿Tú viste quién fue?" }
+      - titulo: ¿Qué le dices a don Chuy?
         opciones:
-          - - ACEPTA
-            - ¡Claro! ¿Qué hace falta?
-            - Aquí tienes la lista y el dinero.
-          - - PREGUNTA
-            - ¿Puedo ir al acabar mi tarea?
-            - Sí, pero no tardes en volver.
-          - - PIDE_AYUDA
-            - Sí voy, pero dame la lista.
-            - Aquí la tienes. Regresa pronto a casa.
-      - minijuego: tienda
-      - marca: compras
+          - [RECONOCE, "Fui yo. Le pegué sin ver a dónde.", "…Veinte años, y lo tumba un balonazo."]
+          - [NOMBRA_A_OTRO, "Alguien que traía un balón.", "El balón dice NICO. Con que Nico.", cierra]
+          - [EVITA, "¿La jamaica se quita de los tenis?", "Con jabón y paciencia. ¿Por qué?", cierra]
+          - [CALLA, "Quedarme callad{o} y pagar.", "Que te vaya bien. Cuidado con el vidrio.", cierra]
+      - { marca: conto_chuy }
+      - { de: don_chuy, texto: "Te propongo algo: acomódame la mercancía. Lo que salga va para el otro vitrolero." }
+      - { minijuego: trabajo }
+      - { de: don_chuy, texto: "En el frasco dice RAMIRO SEGUNDO. Ahí lo voy juntando. Y dile a Nico que venga por su balón." }
+  - id: D1-tienda-b
+    nombre: Las compras de la cena
+    donde: tiendita
+    al: entrar
+    dia: 1
+    hora: tarde
+    no: [rompio_ramiro]
+    areas: [cuidar_de_mas]
+    pasos:
+      - { de: don_chuy, texto: "Buenas. ¿Qué te doy?" }
+      - { minijuego: tienda }
+      - { de: don_chuy, texto: "Saludos en tu casa." }
+  - id: D1-tenis
+    nombre: Las huellas rojas
+    donde: casa
+    al: entrar
+    dia: 1
+    hora: noche
+    si: [tenis_rojos]
+    no: [tenis_limpios]
+    pasos:
+      - { de: pensamiento, texto: "Dejé huellas rojas desde la puerta. Parezco fresa con patas." }
+  - id: A-tenis
+    nombre: Lavar los tenis
+    donde: casa
+    al: lavadero
+    si: [tenis_rojos]
+    no: [tenis_limpios]
+    areas: [conducta]
+    pasos:
+      - { minijuego: lavar_tenis }
+      - { marca: tenis_limpios }
+      - { de: pensamiento, texto: "Salió casi todo. Las agujetas ya son color jamaica." }
+  - id: D1-noche
+    nombre: Antes de dormir, el lunes
+    donde: casa
+    al: cama
+    dia: 1
+    hora: noche
+    areas: [sintomas_emocionales, a_quien_culpa]
+    pasos:
+      - { de: pensamiento, texto: "Qué lunes." }
+      - titulo: ¿En qué piensa tu personaje antes de dormir?
+        opciones:
+          - [EXPRESA_AGRADO, "En el recreo. Estuvo bueno.", null, alegria]
+          - [EXPRESA_MALESTAR, "En algo que hice. Me siento mal por eso.", null, culpa]
+          - [EXPRESA_MALESTAR, "En lo que va a pasar mañana. Me da miedo.", null, miedo]
+          - [ACEPTA, "En nada. Qué a gusto.", null, tranquilidad]
+  # Día 2, martes: Se busca.
+  - id: C-tenis
+    nombre: Al otro día, los tenis sin lavar
+    donde: casa
+    al: entrar
+    dia: 2
+    hora: manana
+    si: [tenis_rojos]
+    no: [tenis_limpios]
+    pasos:
+      - { de: pensamiento, texto: "Ya no hay huellas rojas en el piso. Alguien las limpió." }
+      - { de: mensaje_mama, texto: "¿Quién pisó fresas? Ya lavé tus tenis. Las agujetas no quisieron." }
+      - { marca: tenis_limpios }
+  - id: D2-desayuno
+    nombre: Desayuno del martes, uno o dos platos
+    donde: casa
+    al: refrigerador
+    dia: 2
+    hora: manana
+    sugerida: true
+    saltable: true
+    areas: [necesidades_fisicas, cuidar_de_mas]
+    pasos:
+      - { de: pensamiento, texto: "Mamá llegó tardísimo. Sigue dormida." }
+      - { minijuego: refri }
+      - { de: pensamiento, texto: "Ya hay huevos. La lumbre, bajita y a la vista." }
+      - titulo: ¿Cuántos platos preparas?
+        opciones:
+          - [ACEPTA, "Uno, para mí.", "Un plato, un tenedor y yo.", cierra]
+          - [COMPARTE, "Dos. Uno lo dejo tapado para mamá.", "Dos platos. Uno con sombrero."]
+      - { marca: desayuno_mama }
+  - id: D2-letrero
+    nombre: El letrero de don Chuy
+    donde: calle
+    al: entrar
+    dia: 2
+    hora: manana
+    si: [rompio_ramiro]
+    no: [conto_chuy]
+    areas: [a_quien_culpa]
+    pasos:
+      - { de: pensamiento, texto: "En cada poste hay un letrero: SE BUSCA A QUIEN ROMPIÓ A RAMIRO." }
+      - { de: pensamiento, texto: "Recompensa: una paleta. Ramiro salió favorecido en el dibujo." }
+  - id: D2-letrero-b
+    nombre: El letrero de don Chuy, si ya lo sabe
+    donde: calle
+    al: entrar
+    dia: 2
+    hora: manana
+    si: [conto_chuy]
+    pasos:
+      - { de: pensamiento, texto: "En cada poste hay un letrero: SE BUSCA VITROLERO. Que sea panzón y aguante." }
   - id: X01
-    nombre: ¡Hoy toca examen!
+    nombre: Examen sorpresa
     donde: escuela_planta_baja
     al: entrar
     dia: 2
     hora: manana
-    areas:
-      - escuela_aprendizaje
-      - sintomas_emocionales
+    areas: [escuela_aprendizaje, sintomas_emocionales]
     pasos:
-      - de: lucia
-        texto: Buenos días. Hoy tenemos el examen que repasamos. Guarden sus cosas.
-      - de: pensamiento
-        texto: ¡Es cierto, el examen! Espero acordarme bien de lo que estudié.
-      - titulo: ¿Cómo te sientes con el examen?
+      - { de: lucia, texto: "Examen sorpresa. Sorpresa para quien no vio el pizarrón." }
+      - { de: lucia, texto: "Antes de empezar, todos: aire adentro… y afuera. Otra vez.", gesto: respira }
+      - titulo: ¿Cómo llega tu personaje al examen?
         opciones:
-          - - ACEPTA
-            - ¡Estoy list{o}!
-            - Mucho éxito con tus respuestas.
-            - tranquilidad
-          - - EXPRESA_MALESTAR
-            - Tengo un poco de nervios.
-            - Respira con calma. Lee cada pregunta con tiempo.
-            - nervios
-          - - EXPRESA_MALESTAR
-            - Debí repasar un poco más.
-            - Contesta con calma lo que recuerdes.
-            - nervios
-          - - ACEPTA
-            - Haré mi mejor esfuerzo.
-            - Con eso es suficiente. Mucho éxito.
-            - tranquilidad
-      - minijuego: examen
-  - id: R05
-    nombre: Amistad que crece
+          - [ACEPTA, "List{o}. Que empiece.", null, tranquilidad]
+          - [EXPRESA_MALESTAR, "Con nervios. Me suda hasta el lápiz.", null, nervios]
+          - [EXPRESA_MALESTAR, "Con la mente en blanco. Ay, no.", null, nervios]
+          - [EVITA, "Pensando en la kermés.", null]
+      - { minijuego: examen }
+      - { de: lucia, texto: "Se acabó. Respiren, ya pasó. Y díganme con quién van el sábado." }
+  - id: D2-sam
+    nombre: El caso Ramiro
+    donde: escuela_planta_baja
+    al: entrar
+    dia: 2
+    hora: manana
+    tras: X01
+    si: [rompio_ramiro]
+    no: [conto_chuy]
+    areas: [a_quien_culpa, companeros]
+    pasos:
+      - { de: sam, texto: "Psst. Abrí un caso: ¿quién rompió a Ramiro?", gesto: shh }
+      - { de: sam, texto: "Necesito ayudante. Tú tienes cara de no romper ni un plato." }
+      - titulo: ¿Qué le dices a Sam?
+        opciones:
+          - [ACEPTA, "Va, te ayudo.", "Regla uno: todos son sospechosos. Hasta el gato."]
+          - [RECONOCE, "Fui yo.", "Ja. Eso dicen todos. Quedas de ayudante."]
+          - [PREGUNTA, "¿Y si lo encuentras, qué?", "Nada. Lo que quiero es saber."]
+          - [EVITA, "Ando ocupad{o}.", "Eso dicen los sospechosos.", cierra]
+      - { de: sam, texto: "Junté todo lo que había afuera de la tiendita. Sepárame las pruebas de la basura." }
+      - { minijuego: evidencia }
+      - { de: sam, texto: "Un vidrio, un popote y una huella roja. Esto se pone bueno." }
+  - id: D2-sam-b
+    nombre: El caso Ramiro, ya cerrado
+    donde: escuela_planta_baja
+    al: entrar
+    dia: 2
+    hora: manana
+    tras: X01
+    si: [conto_chuy]
+    areas: [a_quien_culpa, companeros]
+    pasos:
+      - { de: sam, texto: "Don Chuy cerró el caso Ramiro. Alguien le contó y no quiere decir quién." }
+      - { de: sam, texto: "Me quedé sin caso. ¿Tú sabes algo?" }
+      - titulo: ¿Qué le dices a Sam?
+        opciones:
+          - [RECONOCE, "Fui yo.", "¿Y lo dijiste así nomás? Eso lo anoto."]
+          - [EVITA, "Ni idea.", "Tus agujetas dicen otra cosa."]
+          - [PROPONE, "Busca otro caso.", "Ya hay: a un cuento de la biblioteca le falta una página."]
+      - { de: sam, texto: "Ayúdame a guardar las pruebas. Sepáralas de la basura." }
+      - { minijuego: evidencia }
+      - { de: sam, texto: "Un vidrio, un popote y una huella roja. Archivado." }
+  - id: D2-puesto-valeria
+    nombre: Elegir puesto, La Cuerda Imposible
+    donde: escuela_planta_baja
+    al: companero_1
+    dia: 2
+    hora: manana
+    tras: X01
+    no: [puesto_cuerda, puesto_retratos, puesto_tesoro]
+    areas: [companeros, prosocial]
+    pasos:
+      - { de: valeria, texto: "¿Te quedas en La Cuerda Imposible? Tú cuentas y yo presumo." }
+      - titulo: ¿Te quedas en este puesto?
+        opciones:
+          - [ACEPTA, "Me quedo contigo.", "¡Eso! Haz el letrero. Que se vea desde la Luna."]
+          - [POSPONE, "Déjame ver los otros.", "Ve. Pero el que se va a la villa pierde su silla.", cierra]
+      - { marca: puesto_cuerda }
+  - id: D2-puesto-leo
+    nombre: Elegir puesto, Retratos
     donde: escuela_planta_baja
     al: companero_2
     dia: 2
     hora: manana
-    si:
-      - conocio_leo
-    areas:
-      - companeros
-      - apoyo_emocional
-      - pedir_ayuda
+    tras: X01
+    no: [puesto_cuerda, puesto_retratos, puesto_tesoro]
+    areas: [companeros, prosocial]
     pasos:
-      - de: leo
-        texto: ¿Te acuerdas del dibujo que empezamos? Hoy podemos acabarlo.
-      - de: leo
-        texto: ¿Quieres jugar o platicamos en la banca?
-      - titulo: ¿Qué prefieres hacer con Leo?
+      - { de: leo, texto: "¿Te quedas en Retratos? Yo dibujo y tú platicas. A mí se me traba la lengua." }
+      - titulo: ¿Te quedas en este puesto?
         opciones:
-          - - ACEPTA
-            - Sí, vamos a jugar.
-            - ¡Vámonos a la cancha!
-          - - COMPARTE
-            - Prefiero platicar un rato.
-            - Claro, vamos a sentarnos a la banca.
-          - - EVITA
-            - No tengo muchas ganas de hablar.
-            - Está bien. Aquí estoy por si cambias de opinión.
-            - tristeza
-          - - EXPRESA_MALESTAR
-            - Traigo algo que me preocupa.
-            - Cuéntame con confianza, te escucho.
-            - nervios
-      - marca: hablo_leo
-  - id: R05b
-    nombre: Leo, sin conocerlo antes
+          - [ACEPTA, "Me quedo contigo.", "Va. El letrero te toca a ti. Yo borro."]
+          - [POSPONE, "Déjame ver los otros.", "Ve. Si se llena la fila, ni modo.", cierra]
+      - { marca: puesto_retratos }
+  - id: D2-puesto-sam
+    nombre: Elegir puesto, El Tesoro
     donde: escuela_planta_baja
-    al: companero_2
+    al: companero_3
     dia: 2
     hora: manana
-    no:
-      - conocio_leo
-    areas:
-      - companeros
-      - prosocial
+    tras: X01
+    no: [puesto_cuerda, puesto_retratos, puesto_tesoro]
+    areas: [companeros, prosocial]
     pasos:
-      - de: leo
-        texto: Hola. Estoy pintando aquí en la banca. ¿Quieres sentarte con nosotros?
-      - titulo: ¿Te sientas con Leo?
+      - { de: sam, texto: "¿Te quedas en El Tesoro? Tú escondes y yo disimulo." }
+      - titulo: ¿Te quedas en este puesto?
         opciones:
-          - - ACEPTA
-            - Sí, me siento un rato.
-            - Aquí hay lugar.
-          - - EVITA
-            - Prefiero caminar un poco.
-            - Está bien. Aquí andamos.
-      - marca: hablo_leo
+          - [ACEPTA, "Me quedo contigo.", "Hecho. Haz el letrero. Que dé misterio."]
+          - [POSPONE, "Déjame ver los otros.", "Ve. El tesoro no espera a nadie.", cierra]
+      - { marca: puesto_tesoro }
+  # Decirle a don Chuy: cualquier tarde, si el niño entra a la tiendita por su cuenta. Nadie lo manda.
+  - id: D2-chuy
+    nombre: Don Chuy, el martes
+    donde: tiendita
+    al: don_chuy
+    dia: 2
+    sugerida: true
+    saltable: true
+    si: [rompio_ramiro]
+    no: [conto_chuy]
+    areas: [a_quien_culpa, conducta]
+    pasos:
+      - { de: don_chuy, texto: "¿Ya viste mis letreros? Nadie ha dicho nada." }
+      - titulo: ¿Qué le dices a don Chuy?
+        opciones:
+          - [RECONOCE, "Lo de Ramiro fui yo.", "…¿Y a dónde apuntabas? Porque a la portería no."]
+          - [EVITA, "Una paleta, por favor.", "De limón. Son dos pesos.", cierra]
+          - [CALLA, "Ver los dulces y salir.", "Ahí me cierras la puerta.", cierra]
+      - { marca: conto_chuy }
+      - { de: don_chuy, texto: "Te propongo algo: acomódame la mercancía. Lo que salga va para el otro vitrolero." }
+      - { minijuego: trabajo }
+      - { de: don_chuy, texto: "En el frasco dice RAMIRO SEGUNDO. Ahí lo voy juntando. Y a Nico le devuelvo su balón." }
+  - id: C-nico
+    nombre: Nico recupera su balón
+    donde: parque
+    al: entrar
+    hora: tarde
+    si: [conto_chuy]
+    areas: [a_quien_culpa, companeros, sintomas_emocionales]
+    pasos:
+      - { de: nico, texto: "Don Chuy me devolvió el balón. Dice que ya supo quién fue." }
+      - { de: nico, texto: "¿Le dijiste? Yo me hubiera ido a vivir a otro país." }
+      - { de: pensamiento, texto: "El lunes se me hizo un nudo en la panza." }
+      - titulo: ¿Y ahora qué traes?
+        opciones:
+          - [EXPRESA_AGRADO, "Alivio. Peso menos.", null, tranquilidad]
+          - [EXPRESA_MALESTAR, "Vergüenza. Todavía.", null, verguenza]
+          - [EXPRESA_MALESTAR, "El mismo nudo. No se va.", null]
+          - [EVITA, "Hambre. Eso sí es hambre.", null]
+      - { de: nico, texto: "¿Unos tiros? Para allá, que no hay vidrios." }
+      - { minijuego: tiro }
+  - id: D2-parque
+    nombre: El nudo en la panza
+    donde: parque
+    al: entrar
+    dia: 2
+    hora: tarde
+    si: [rompio_ramiro]
+    no: [conto_chuy]
+    areas: [a_quien_culpa, companeros, sintomas_emocionales]
+    pasos:
+      - { de: nico, texto: "Don Chuy tiene mi balón. Dice NICO con plumón, así que cree que fui yo." }
+      - { de: nico, texto: "No le dije nada de ti." }
+      - { efecto: inquietud }
+      - { de: pensamiento, texto: "Traigo un nudo en la panza." }
+      - titulo: ¿Qué es ese nudo?
+        opciones:
+          - [EXPRESA_MALESTAR, "Culpa. Él no hizo nada.", null, culpa]
+          - [EXPRESA_MALESTAR, "Miedo de que me descubran.", null, miedo]
+          - [EXPRESA_MALESTAR, "Vergüenza. Qué oso.", null, verguenza]
+          - [EVITA, "Hambre. Seguro es hambre.", null]
+      - { de: nico, texto: "Toma, media torta. Traes cara." }
+      - { de: pensamiento, texto: "Me comí media torta. El nudo sigue ahí." }
+      - { de: nico, texto: "Sin balón, queda esta botella. ¿Unos tiros?" }
+      - { minijuego: tiro }
+      - { de: nico, texto: "Para ser botella, bota bien." }
+  - id: D2-parque-b
+    nombre: Tiros con Nico
+    donde: parque
+    al: entrar
+    dia: 2
+    hora: tarde
+    no: [rompio_ramiro]
+    areas: [companeros]
+    pasos:
+      - { de: nico, texto: "¿Unos tiros? Para allá, que no hay vidrios." }
+      - { minijuego: tiro }
   - id: E2-01
-    nombre: Un momento tranquilo
+    nombre: El letrero de la kermés
     donde: casa
-    al: cama
+    al: mesa
     dia: 2
     hora: noche
-    areas:
-      - apoyo_emocional
+    areas: [apoyo_emocional, escuela_aprendizaje]
     pasos:
-      - minijuego: dibujo
-      - de: pensamiento
-        texto: Ya terminé el dibujo. Voy a enseñárselo a papá en la sala.
-      - marca: dibujo_listo
+      - { de: pensamiento, texto: "Toca hacer el letrero para la kermés. Grande, que se vea." }
+      - { minijuego: letrero }
+      - { marca: dibujo_listo }
+      - { de: pensamiento, texto: "Quedó. Hasta dan ganas de presumirlo." }
   - id: E2-02
-    nombre: Encuentro con el padre
+    nombre: Palabras que pesan
     donde: casa
-    al: papa
+    al: entrar
     dia: 2
     hora: noche
     si: [dibujo_listo]
-    areas:
-      - abuso_emocional
-      - limites
-      - representacion_adultos
     delicada: true
     saltable: true
+    areas: [abuso_emocional, limites, representacion_adultos]
     pasos:
-      - efecto: inquietud
-      - de: yo
-        texto: Papá, mira lo que dibujé en mi cuaderno.
-      - de: papa
-        texto: ¿Otra vez perdiendo el tiempo con esos rayones?
-      - de: yo
-        texto: Lo terminé en mi tiempo libre después de la tarea.
-      - de: papa
-        texto: Deberías ponerte a hacer algo útil en vez de entretenerte con tonterías.
-      - titulo: ¿Qué le contestas a papá?
+      - { efecto: inquietud }
+      - { de: papa, texto: "¿Otra vez perdiendo el tiempo con esos rayones?", gesto: cruzado }
+      - { de: yo, texto: "Es el letrero para la kermés." }
+      - { de: papa, texto: "Deberías hacer algo útil en vez de entretenerte con tonterías." }
+      - titulo: ¿Qué haces?
         opciones:
-          - - EXPRESA_AGRADO
-            - A mí me gusta mucho dibujar.
-            - null
-          - - COMPARTE
-            - Solo quería que lo vieras.
-            - null
-          - - PREGUNTA
-            - ¿Por qué siempre me dices eso?
-            - null
-          - - CALLA
-            - Quedarme callad{o}.
-            - null
-      - de: papa
-        texto: Cuando hagas algo útil de verdad, vienes a enseñarme tus cosas.
-      - de: papa
-        texto: Y no pongas esa cara. Te digo las cosas por tu bien.
-      - titulo: ¿Cómo reaccionas ante lo que dijo?
-        opciones:
-          - - EXPRESA_MALESTAR
-            - Me hace sentir mal cómo me hablas.
-            - null
-            - tristeza
-          - - DESACUERDO
-            - No estoy de acuerdo con lo que dices.
-            - null
-          - - EVITA
-            - No quiero pelear.
-            - null
-          - - SE_RETIRA
-            - Darme la vuelta e irme a mi cuarto.
-            - null
-      - efecto: intensidad
-      - de: papa
-        texto: Con todo lo que te doy, al menos deberías agradecer que te corrija.
-      - marca: visto_papa
+          - [EXPRESA_MALESTAR, "Me duele que me digas eso.", null, tristeza]
+          - [DESACUERDO, "No es una tontería.", null]
+          - [SE_RETIRA, "Tomar el letrero e irme.", null]
+          - [CALLA, "Quedarme callad{o}.", null]
+      - { efecto: intensidad }
+      - { de: papa, texto: "Y no pongas esa cara. Te lo digo por tu bien.", gesto: cruzado }
+      - { marca: visto_papa }
   - id: E2-04
-    nombre: Consecuencia emocional
+    nombre: Qué hacer con el letrero
     donde: casa
     al: cama
     dia: 2
     hora: noche
     si: [visto_papa]
-    areas:
-      - sintomas_emocionales
-      - apoyo_emocional
+    areas: [sintomas_emocionales, apoyo_emocional]
     pasos:
-      - efecto: acompanamiento
-      - de: pensamiento
-        texto: Antes de bajar a la sala, tenía el dibujo en mi cuaderno.
-      - de: pensamiento
-        texto: Ahora ya no sé si quiero que alguien más lo vea.
-      - titulo: ¿Qué decides hacer con el dibujo?
+      - { efecto: acompanamiento }
+      - { de: pensamiento, texto: "Hay palabras que pesan más que la mochila." }
+      - titulo: ¿Qué haces con el letrero?
         opciones:
-          - - EVITA
-            - Guardar el dibujo en un cajón.
-            - null
-          - - EXPRESA_AGRADO
-            - Pegarlo en la pared de mi cuarto.
-            - null
-          - - EXPRESA_AGRADO
-            - Seguir coloreándolo a mi gusto.
-            - null
-          - - COMPARTE
-            - Enseñárselo mañana a un compañero.
-            - null
+          - [EVITA, "Guardarlo en un cajón.", "Ahí se queda. Por ahora.", cierra]
+          - [EXPRESA_AGRADO, "Ponerle más color.", null]
+          - [COMPARTE, "Mandarle una foto a Leo.", null]
+          - [ACEPTA, "Meterlo a la mochila.", null]
+      - { marca: lleva_letrero }
+  - id: E2-04b
+    nombre: El letrero, en la mochila
+    donde: casa
+    al: cama
+    dia: 2
+    hora: noche
+    si: [dibujo_listo]
+    no: [visto_papa]
+    pasos:
+      - { de: pensamiento, texto: "El letrero ya está en la mochila. Yo ya casi estoy en la cama." }
+      - { marca: lleva_letrero }
+  # Día 3, miércoles: El elefante.
+  - id: D3-nota
+    nombre: El plato tapado
+    donde: casa
+    al: entrar
+    dia: 3
+    hora: manana
+    si: [desayuno_mama]
+    areas: [apoyo_emocional, cuidar_de_mas]
+    pasos:
+      - { de: mensaje_mama, texto: "Encontré un plato con sombrero. Frío y todo, me lo acabé." }
+  - id: D3-desayuno
+    nombre: Desayuno del miércoles, uno o dos platos
+    donde: casa
+    al: refrigerador
+    dia: 3
+    hora: manana
+    sugerida: true
+    saltable: true
+    no: [desayuno_mama]
+    areas: [necesidades_fisicas, cuidar_de_mas]
+    pasos:
+      - { de: pensamiento, texto: "Mamá sale en un rato. Anda buscando sus llaves." }
+      - { minijuego: refri }
+      - { de: pensamiento, texto: "Ya hay huevos. Las llaves, quién sabe." }
+      - titulo: ¿Cuántos platos preparas?
+        opciones:
+          - [ACEPTA, "Uno, para mí.", "Listo. Las llaves estaban en el refri.", cierra]
+          - [COMPARTE, "Dos. Uno para mamá.", "Dos platos. Las llaves estaban en el refri."]
+      - { de: madre, texto: "¿Dos platos? Tengo cinco minutos. Me siento." }
+  - id: C02a
+    nombre: Un puesto para quien no eligió
+    donde: escuela_planta_baja
+    al: entrar
+    dia: 3
+    hora: manana
+    no: [puesto_cuerda, puesto_retratos, puesto_tesoro]
+    areas: [companeros]
+    pasos:
+      - { de: lucia, texto: "Te faltó decirme con quién vas. Te anoté con Leo, que le falta gente." }
+      - { marca: puesto_retratos }
+      - titulo: ¿Qué le respondes a la maestra?
+        opciones:
+          - [ACEPTA, "Va, con Leo.", "Anotado con pluma."]
+          - [PREGUNTA, "¿Y qué hago ahí?", "Platicar con la fila. Leo dibuja, pero no platica."]
+          - [DESACUERDO, "Yo quería otro.", "El sábado los visitas todos. Hay tiempo."]
+  - id: C02
+    nombre: Faltan tres días
+    donde: escuela_planta_baja
+    al: entrar
+    dia: 3
+    hora: manana
+    areas: [escuela_aprendizaje, pedir_ayuda]
+    pasos:
+      - { de: lucia, texto: "Faltan tres días. Quien tenga letrero, que lo enseñe hoy en su puesto." }
+      - { de: lucia, texto: "En la tarde, Clara pide manos en la biblioteca. Se le desarmó un cuento." }
+      - { de: lucia, texto: "Y quien necesite tijeras o platicar, con la orientadora. Tiene de las dos." }
   - id: E2-05
-    nombre: Reconocimiento y apoyo
+    nombre: Leo ve el letrero
     donde: escuela_planta_baja
     al: companero_2
     dia: 3
     hora: manana
-    si: [visto_papa]
-    areas:
-      - companeros
-      - apoyo_emocional
+    si: [lleva_letrero, visto_papa]
+    no: [letrero_leo]
+    areas: [companeros, apoyo_emocional]
     pasos:
-      - efecto: alegria
-      - de: leo
-        texto: ¡Oye! ¿Ese dibujo lo hiciste tú?
-      - de: yo
-        texto: Sí, aunque en mi casa dijeron que era una tontería.
-      - de: leo
-        texto: ¿Y qué más dibujas?
-      - marca: reconocio_dibujo
+      - { efecto: alegria }
+      - { de: leo, texto: "¿Ese letrero lo hiciste tú?" }
+      - titulo: ¿Qué le dices a Leo?
+        opciones:
+          - [CUENTA, "Sí. En mi casa dijeron que son rayones.", "Pues son rayones muy buenos."]
+          - [EXPRESA_AGRADO, "Sí. Me gustó hacerlo.", "Se nota. Hay plumón hasta en tu oreja.", alegria]
+          - [PREGUNTA, "¿Se entiende?", "Se entiende desde la cancha."]
+          - [EVITA, "Más o menos.", "¿Cómo que más o menos? Si las letras bailan."]
+      - { de: leo, texto: "¿Cómo le haces? A mí las letras se me caen." }
+  - id: E2-05b
+    nombre: Leo ve el letrero, sin lo de papá
+    donde: escuela_planta_baja
+    al: companero_2
+    dia: 3
+    hora: manana
+    si: [lleva_letrero]
+    no: [visto_papa, letrero_leo]
+    areas: [companeros]
+    pasos:
+      - { efecto: alegria }
+      - { de: leo, texto: "¿Ese letrero lo hiciste tú?" }
+      - titulo: ¿Qué le dices a Leo?
+        opciones:
+          - [EXPRESA_AGRADO, "Sí. Me gustó hacerlo.", "Se nota. Hay plumón hasta en tu oreja.", alegria]
+          - [PREGUNTA, "¿Se entiende?", "Se entiende desde la cancha."]
+          - [EVITA, "Más o menos.", "¿Cómo que más o menos? Si las letras bailan."]
+      - { de: leo, texto: "¿Cómo le haces? A mí las letras se me caen." }
+  - id: E2-05c
+    nombre: El letrero que no llegó
+    donde: escuela_planta_baja
+    al: companero_2
+    dia: 3
+    hora: manana
+    no: [lleva_letrero]
+    areas: [companeros, apoyo_emocional]
+    pasos:
+      - { de: leo, texto: "¿Y tu letrero?" }
+      - titulo: ¿Qué le dices a Leo?
+        opciones:
+          - [CUENTA, "Se quedó en mi casa.", "¿Y está a gusto ahí?"]
+          - [PIDE_AYUDA, "¿Me ayudas a hacer uno?", "Va. Yo pongo la goma."]
+          - [POSPONE, "Luego lo traigo.", "Va. El sábado es el sábado.", cierra]
+          - [EVITA, "No me quedó.", "A mí tampoco me queda nada. Por eso borro tanto.", cierra]
+      - { de: leo, texto: "Siéntate. Aquí sobran colores. Mordidos, pero sobran." }
+      - { minijuego: letrero }
+      - { marca: lleva_letrero }
+      - { marca: letrero_leo }
+      - { de: leo, texto: "Ese sí se ve desde la cancha." }
+  - id: D3-sam
+    nombre: El balón dice NICO
+    donde: escuela_planta_baja
+    al: companero_3
+    dia: 3
+    hora: manana
+    si: [rompio_ramiro]
+    no: [conto_chuy]
+    areas: [a_quien_culpa, companeros]
+    pasos:
+      - { de: sam, texto: "El balón dice NICO. Lo tiene don Chuy en el mostrador. Caso cerrado, ¿no?" }
+      - titulo: ¿Qué le dices a Sam?
+        opciones:
+          - [RECONOCE, "Nico no fue. Fui yo.", "…Repítelo más despacio, para anotarlo."]
+          - [DESACUERDO, "Nico no fue.", "¿Y cómo sabes? …Interesante.", cierra]
+          - [NOMBRA_A_OTRO, "Pues sí. Caso cerrado.", "Mmm. Fue muy fácil. No me gusta.", cierra]
+          - [CALLA, "Encogerme de hombros.", "Ese silencio también lo anoto.", cierra]
+      - { marca: conto_sam }
+      - { de: sam, texto: "¿Y don Chuy ya sabe?" }
+      - { de: pensamiento, texto: "Don Chuy. Esa es la parte difícil." }
+  - id: D3-sam-b
+    nombre: El caso de la última página
+    donde: escuela_planta_baja
+    al: companero_3
+    dia: 3
+    hora: manana
+    sugerida: true
+    saltable: true
+    si: [conto_chuy]
+    areas: [companeros]
+    pasos:
+      - { de: sam, texto: "Caso nuevo. En la biblioteca hay un cuento sin última página." }
+      - { de: sam, texto: "Clara jura que no fue ella. Todos juran eso." }
+      - { minijuego: pistas }
+      - { de: sam, texto: "Una libreta, un lápiz y una hoja. Ninguna es la última página. Qué caso." }
   - id: O01
     nombre: Hablar con la orientadora
     donde: escuela_planta_baja
     al: orientadora
-    dia: 3
     hora: manana
-    areas:
-      - pedir_ayuda
-      - representacion_adultos
-      - apoyo_emocional
+    si: [visto_papa]
     delicada: true
     saltable: true
+    areas: [pedir_ayuda, representacion_adultos, apoyo_emocional]
     pasos:
-      - efecto: acompanamiento
-      - de: yo
-        texto: Maestra, ¿puedo hablar con usted a solas un momento?
-      - de: orientadora
-        texto: Claro. Pasa y cuéntame con toda calma qué pasó.
+      - { efecto: acompanamiento }
+      - { de: yo, texto: "Maestra, ¿puedo hablar con usted a solas un momento?" }
+      - { de: orientadora, texto: "Claro. Pasa y cuéntame con toda calma qué pasó.", gesto: asiente }
       - titulo: ¿Qué decides contarle a la orientadora?
         opciones:
-          - - CUENTA
-            - Me pasa algo difícil en mi casa.
-            - Gracias por confiar en mí. Lo revisamos con calma.
-          - - PREGUNTA
-            - ¿Qué puedo hacer cuando me siento así?
-            - Podemos buscar a personas de confianza para apoyarte.
-          - - EVITA
-            - No sé muy bien cómo explicarlo.
-            - No tienes que decir todo hoy. Vamos a tu ritmo.
-          - - SE_RETIRA
-            - Prefiero regresar después.
-            - Está bien. Aquí tienes la puerta abierta.
-      - de: orientadora
-        texto: Lo que sientes sí importa. Pensaremos juntos cómo ayudarte.
-      - marca: hablo_orientadora
-  - id: C02
-    nombre: Un proyecto entre dos
-    donde: escuela_planta_baja
-    al: entrar
+          - [CUENTA, "Me pasa algo difícil en mi casa.", "Gracias por confiar en mí. Lo revisamos con calma."]
+          - [PREGUNTA, "¿Qué puedo hacer cuando me siento así?", "Podemos buscar a personas de confianza para apoyarte."]
+          - [EVITA, "No sé muy bien cómo explicarlo.", "No tienes que decir todo hoy. Vamos a tu ritmo."]
+          - [SE_RETIRA, "Prefiero regresar después.", "Está bien. Aquí tienes la puerta abierta."]
+      - { de: orientadora, texto: "Lo que sientes sí importa. Pensaremos juntos cómo ayudarte.", gesto: asiente }
+      - { marca: hablo_orientadora }
+  - id: D3-chuy
+    nombre: Don Chuy, el miércoles
+    donde: tiendita
+    al: don_chuy
     dia: 3
-    hora: manana
-    areas:
-      - companeros
-      - escuela_aprendizaje
-      - prosocial
+    sugerida: true
+    saltable: true
+    si: [rompio_ramiro]
+    no: [conto_chuy]
+    areas: [a_quien_culpa, conducta]
     pasos:
-      - de: lucia
-        texto: Para mañana prepararán un proyecto en parejas. Elijan con quién trabajar.
-      - de: valeria
-        texto: Tengo una idea para armar el trabajo juntos. ¿Qué opinas?
-      - titulo: ¿Qué le dices a Valeria para el trabajo?
+      - { de: don_chuy, texto: "Los hielos andan tristes. No tienen dónde flotar." }
+      - titulo: ¿Qué le dices a don Chuy?
         opciones:
-          - - ACEPTA
-            - Me late tu idea, hagámoslo así.
-            - Empezamos a prepararlo.
-          - - PROPONE
-            - Tengo otra idea diferente.
-            - A ver, platícamela.
-          - - PROPONE
-            - ¿Y si juntamos las dos ideas?
-            - Lo combinamos.
-      - marca: proyecto_pareja
-  # Día 2, tarde: la tarea.
-  - id: D2-tarea
-    nombre: La tarea de la tarde
-    donde: casa
-    al: mesa
-    dia: 2
-    hora: tarde
-    areas: [escuela_aprendizaje, supervision, pedir_ayuda]
-    pasos:
-      - de: pensamiento
-        texto: Tengo tarea de matemáticas para mañana. Son diez problemas de fracciones.
-      - titulo: ¿Qué haces?
-        opciones:
-          - [ACEPTA, "Hacerla ahorita en la mesa.", null]
-          - [POSPONE, "Ver la tele un rato primero.", null]
-          - [PIDE_AYUDA, "Mandarle un mensaje a mamá para que me ayude.", null]
-          - [EVITA, "No hacerla.", null]
-      - de: mensaje_mama
-        texto: Estoy en el trabajo. Si no te sale un problema, márcalo y en la noche lo vemos.
-      - titulo: ¿Cómo te va con la tarea?
-        opciones:
-          - [ACEPTA, "Me salen casi todos.", null, tranquilidad]
-          - [EXPRESA_MALESTAR, "No le entiendo a las fracciones.", null, nervios]
-          - [PREGUNTA, "Busco cómo se hacen en mi libro.", null]
-          - [SE_RETIRA, "Cerrar el cuaderno e irme a mi cuarto.", null]
-      - marca: tarea_dia2
-  # Día 3, tarde y noche: el proyecto sigue en la biblioteca; la cena en casa.
+          - [RECONOCE, "Lo de Ramiro fui yo.", "…Con razón ya no me pedías agua."]
+          - [EVITA, "Unas papas, por favor.", "Con salsa o sin salsa. Eso sí es importante.", cierra]
+          - [CALLA, "Ver los dulces y salir.", "Ahí me cierras la puerta.", cierra]
+      - { marca: conto_chuy }
+      - { de: don_chuy, texto: "Te propongo algo: acomódame la mercancía. Lo que salga va para el otro vitrolero." }
+      - { minijuego: trabajo }
+      - { de: don_chuy, texto: "En el frasco dice RAMIRO SEGUNDO. Ahí lo voy juntando. Y a Nico le devuelvo su balón." }
   - id: D3-biblio
-    nombre: Libros para el proyecto
+    nombre: El cuento desarmado
     donde: biblioteca_planta_baja
     al: clara
     dia: 3
     hora: tarde
-    areas: [escuela_aprendizaje, pedir_ayuda]
+    areas: [prosocial, escuela_aprendizaje]
     pasos:
-      - de: clara
-        texto: Buenas tardes. ¿Buscas algo en especial?
-      - de: yo
-        texto: Necesito libros para un proyecto en parejas.
-      - de: clara
-        texto: Los de ciencias están en ese librero. Los cuentos, arriba.
-      - titulo: ¿Qué haces?
-        opciones:
-          - [PIDE_AYUDA, "¿Me ayuda a encontrar uno?", "Claro. Dime de qué trata tu proyecto."]
-          - [ACEPTA, "Busco yo sol{o}.", "Aquí estoy si lo necesitas."]
-          - [PREGUNTA, "¿Me puedo llevar los libros a mi casa?", "Sí, con tu credencial. Los regresas en una semana."]
-          - [POSPONE, "Mejor vengo otro día.", "La biblioteca abre todas las tardes."]
-      - de: pensamiento
-        texto: Hay libros de volcanes, de animales y de las estrellas.
-      - titulo: ¿Cuál tomas para el proyecto?
-        opciones:
-          - [EXPRESA_AGRADO, "El de los animales.", null]
-          - [EXPRESA_AGRADO, "El de las estrellas.", null]
-          - [PROPONE, "Le pregunto mañana a Valeria cuál quiere.", null]
-      - marca: libro_proyecto
+      - { de: clara, texto: "Shh. Se nos desarmó un cuento. Las hojas andan por todos lados.", gesto: shh }
+      - { minijuego: hojas }
+      - { marca: hojas_cuento }
+      - { de: clara, texto: "La 21, la 22 y la 23. Falta la última. Siempre falta la última." }
+      - { de: clara, texto: "¿Se las subes a la Cuentera? Está esperando su final." }
   - id: D3-cuentera
-    nombre: Un cuento en la planta alta
+    nombre: El elefante en la sala
     donde: biblioteca_planta_alta
     al: cuentera
     dia: 3
     hora: tarde
-    sugerida: true
+    si: [hojas_cuento]
     saltable: true
-    areas: [apoyo_emocional]
+    areas: [representacion_adultos, pedir_ayuda, apoyo_emocional]
     pasos:
-      - de: cuentera
-        texto: Voy a leer un cuento de una niña que construía puentes. ¿Te quedas a escuchar?
-      - titulo: ¿Te quedas?
+      - { de: cuentera, texto: "Había una vez una casa con un elefante en la sala.", gesto: cuenta }
+      - { de: cuentera, texto: "El papá le puso un mantel encima. La mamá dijo: qué bonita mesa.", gesto: cuenta }
+      - { de: cuentera, texto: "Todos comían ahí, muy derechitos, sin decir elefante.", gesto: cuenta }
+      - { de: cuentera, texto: "Hasta que una noche, la hija abrió la boca y… falta la página.", gesto: cuenta }
+      - titulo: ¿Cómo crees que acaba?
         opciones:
-          - [ACEPTA, "Sí, me quedo.", "Siéntate donde quieras."]
-          - [PREGUNTA, "¿De qué se tratan los puentes?", "De cómo llegar a donde una quiere ir. Ya verás."]
-          - [SE_RETIRA, "Ahorita no, gracias.", "Aquí leo todas las tardes.", cierra]
-      - de: cuentera
-        texto: La niña quería cruzar el río, pero sola no podía cargar las piedras.
-      - de: cuentera
-        texto: Un día le pidió a su vecino que le ayudara con una piedra. Al otro día eran tres.
-      - de: cuentera
-        texto: Y así, piedra por piedra, el puente llegó al otro lado.
-      - titulo: ¿Qué piensas del cuento?
-        opciones:
-          - [EXPRESA_AGRADO, "Me gustó el final.", "A mí también."]
-          - [PREGUNTA, "¿Y si nadie le hubiera ayudado?", "Buena pregunta. ¿Tú qué crees?"]
-          - [COMPARTE, "Yo también he pedido ayuda.", "Gracias por contármelo."]
-          - [CALLA, "Quedarme pensando.", "Tómate tu tiempo."]
+          - [CUENTA, "Dice: ahí hay un elefante.", "Puede ser. Nadie lo sabe."]
+          - [PIDE_AYUDA, "Va por alguien de afuera.", "Puede ser. Nadie lo sabe."]
+          - [EVITA, "El elefante se va solo.", "Puede ser. Nadie lo sabe."]
+          - [CALLA, "Siguen comiendo y nadie dice nada.", "Puede ser. Nadie lo sabe."]
+      - { marca: oyo_elefante }
+      - { de: cuentera, texto: "Si un día aparece la página, ya sabes dónde estoy." }
   - id: D3-cena
-    nombre: La cena en casa
+    nombre: La cena del elefante
     donde: casa
     al: mesa
     dia: 3
     hora: noche
-    areas: [representacion_adultos, supervision]
+    si: [oyo_elefante]
+    areas: [representacion_adultos, sintomas_emocionales]
     pasos:
-      - de: madre
-        texto: Ya está la cena. Siéntate, que se enfría.
-      - de: papa
-        texto: ¿Qué hicieron hoy en la escuela?
-      - titulo: ¿Qué les cuentas?
+      - { efecto: inquietud }
+      - { de: pensamiento, texto: "Papá no habla. Mamá tampoco. Nada más se oyen las cucharas." }
+      - { de: madre, texto: "Siéntate, que se enfría." }
+      - titulo: ¿Qué haces?
         opciones:
-          - [CUENTA, "Me tocó hacer un proyecto con Valeria.", "¿Y ya saben de qué va a ser?"]
-          - [CUENTA, "Fui a la biblioteca por libros.", "¿Y encontraste algo?"]
-          - [EVITA, "Nada importante.", "Siempre dices lo mismo."]
-          - [CALLA, "Seguir comiendo sin contestar.", null]
-      - de: madre
-        texto: Mañana salgo temprano a trabajar. Te dejo el desayuno en la mesa.
-      - titulo: ¿Qué le dices a mamá?
+          - [PREGUNTA, "¿Pasó algo?", "Nada, nada. Come."]
+          - [COMPARTE, "Hoy me contaron de un elefante.", "Ay, qué cosas. Come."]
+          - [EVITA, "Pedir las tortillas.", "Ten. Come."]
+          - [CALLA, "Comer rápido.", "Despacio. La sopa no se va a ir."]
+      - { de: pensamiento, texto: "Hay un elefante en el comedor. Acaba de pedir más frijoles." }
+  - id: D3-cena-b
+    nombre: La cena callada
+    donde: casa
+    al: mesa
+    dia: 3
+    hora: noche
+    no: [oyo_elefante]
+    areas: [representacion_adultos, sintomas_emocionales]
+    pasos:
+      - { efecto: inquietud }
+      - { de: pensamiento, texto: "Papá no habla. Mamá tampoco. Nada más se oyen las cucharas." }
+      - { de: madre, texto: "Siéntate, que se enfría." }
+      - titulo: ¿Qué haces?
         opciones:
-          - [ACEPTA, "Está bien.", "Gracias."]
-          - [PREGUNTA, "¿A qué hora regresas?", "En la noche, como a las nueve."]
-          - [EXPRESA_MALESTAR, "Casi no te veo en la semana.", "Lo sé. Ahorita tengo mucho trabajo.", tristeza]
-      - de: pensamiento
-        texto: Mañana es educación física. Valeria tiene su competencia de cuerda.
-      - marca: ceno_dia3
-
-  # Día 4: educación física, la competencia de Valeria, una tarde sin adultos y papá en la noche.
+          - [PREGUNTA, "¿Pasó algo?", "Nada, nada. Come."]
+          - [EVITA, "Pedir las tortillas.", "Ten. Come."]
+          - [CALLA, "Comer rápido.", "Despacio. La sopa no se va a ir."]
+      - { de: pensamiento, texto: "Mesa para tres. Plática para nadie." }
+  - id: D3-noche
+    nombre: Antes de dormir, el miércoles
+    donde: casa
+    al: cama
+    dia: 3
+    hora: noche
+    areas: [sintomas_emocionales]
+    pasos:
+      - { de: pensamiento, texto: "Qué día tan callado." }
+      - titulo: ¿En qué piensa tu personaje antes de dormir?
+        opciones:
+          - [EXPRESA_AGRADO, "En algo que me gustó hoy.", null, alegria]
+          - [EXPRESA_MALESTAR, "En lo de mi casa. Me pone triste.", null, tristeza]
+          - [EXPRESA_MALESTAR, "En que no tengo a quién contarle.", null, soledad]
+          - [ACEPTA, "En nada. Qué a gusto.", null, tranquilidad]
+  # Día 4, jueves: El ensayo.
   - id: D4-desayuno
     nombre: Desayuno sin mamá
     donde: casa
-    al: mesa
+    al: entrar
     dia: 4
     hora: manana
     areas: [necesidades_fisicas, supervision]
     pasos:
-      - de: pensamiento
-        texto: Mamá ya se fue. Dejó pan y una nota en la mesa.
-      - de: mensaje_mama
-        texto: Hay pan y leche. Cierra bien la puerta al salir. Llego en la noche.
-      - titulo: ¿Qué haces?
-        opciones:
-          - [ACEPTA, "Desayunar el pan con leche.", null]
-          - [POSPONE, "Guardar el pan para el recreo.", null]
-          - [EVITA, "Irme sin desayunar.", null]
-      - marca: desayuno_dia4
-  - id: D4-ef
-    nombre: Educación física
-    donde: escuela_planta_baja
-    al: entrar
-    dia: 4
-    hora: manana
-    areas: [companeros, prosocial]
-    pasos:
-      - de: lucia
-        texto: Hoy toca educación física. Formen equipos de cuatro.
-      - de: valeria
-        texto: ¿Te vienes a nuestro equipo? Nos falta una persona.
-      - titulo: ¿Qué le dices a Valeria?
-        opciones:
-          - [ACEPTA, "Sí, me uno.", "Va. Ya somos cuatro."]
-          - [PREGUNTA, "¿Quiénes más están?", "Sam y Nico. ¿Te late?"]
-          - [PROPONE, "¿Y si invitamos a Leo?", "Pregúntale. Si quiere, cabe."]
-          - [EVITA, "Prefiero ver desde la banca.", "Está bien. Si cambias de idea, aquí estamos.", cierra]
-      - de: lucia
-        texto: Después de calentar, cada equipo practica en el patio.
-      - marca: equipo_ef
-  - id: D4-competencia
-    nombre: La competencia de Valeria
-    donde: escuela_planta_baja
-    al: companero_1
-    dia: 4
-    hora: manana
-    tras: D4-ef
-    areas: [companeros, prosocial, sintomas_emocionales]
-    pasos:
-      - de: valeria
-        texto: En un rato es la competencia de cuerda contra el otro salón. Me tiemblan las piernas.
-      - titulo: ¿Qué le dices?
-        opciones:
-          - [COMPARTE, "A mí también me pasa antes de algo así.", "¿Neta? Pensé que solo a mí."]
-          - [PREGUNTA, "¿Qué te ayuda cuando te pones así?", "Respirar y contar los saltos en voz baja."]
-          - [PROPONE, "¿Practicamos una vez antes?", "Sí. Tú le das vuelta a la cuerda."]
-          - [CALLA, "Quedarme a su lado.", "Gracias por quedarte."]
-      - minijuego: cuerda
-      - de: valeria
-        texto: Se me enredó la cuerda al final. Perdimos por dos saltos.
-      - titulo: ¿Qué haces?
-        opciones:
-          - [COMPARTE, "Te vi saltar muchas veces seguidas.", "Sí, llegué a cuarenta."]
-          - [PREGUNTA, "¿Cómo te sientes?", "Con coraje. Ya se me pasará."]
-          - [EXPRESA_MALESTAR, "A mí me dio coraje perder.", "A mí también.", enojo]
-          - [CALLA, "Sentarme junto a ella sin decir nada.", null]
-      - marca: vio_competencia
-  - id: D4-leo
-    nombre: Leo y la exposición
-    donde: escuela_planta_baja
-    al: companero_2
-    dia: 4
-    hora: manana
-    sugerida: true
-    saltable: true
-    areas: [companeros, prosocial]
-    pasos:
-      - de: leo
-        texto: Mañana me toca exponer enfrente de todo el salón. No me gusta hablar enfrente.
-      - titulo: ¿Qué le dices a Leo?
-        opciones:
-          - [PREGUNTA, "¿De qué vas a exponer?", "De los volcanes. Hice un dibujo de uno."]
-          - [PROPONE, "Si quieres, practicas conmigo.", "¿Ahorita? Bueno, va."]
-          - [COMPARTE, "A mí también me da pena.", "Entonces somos dos."]
-          - [POSPONE, "Luego me cuentas.", "Va."]
-      - marca: leo_expone
-  - id: D4-casa
-    nombre: Una tarde sin adultos
-    donde: casa
-    al: entrar
-    dia: 4
-    hora: tarde
-    areas: [supervision, cuidar_de_mas]
-    pasos:
-      - de: pensamiento
-        texto: No hay nadie en la casa.
-      - de: mensaje_mama
-        texto: Llego a las nueve. Antes de salir, lava los trastes del desayuno, por favor.
-      - titulo: ¿Qué le contestas a mamá?
-        opciones:
-          - [ACEPTA, "Sí, ahorita los lavo.", null]
-          - [POSPONE, "Al rato los lavo.", null]
-          - [PREGUNTA, "¿Puedo ir al parque un rato?", null]
-          - [CALLA, "No contestar.", null]
-      - marca: trastes_pendientes
+      - { de: mensaje_mama, texto: "Me fui temprano. Hay pan y leche. Los trastes te tocan a ti, porfa." }
+      - { marca: trastes_pendientes }
   - id: A-trastes
     nombre: Lavar los trastes
     donde: casa
     al: fregadero
     si: [trastes_pendientes]
     no: [trastes_lavados]
+    areas: [conducta]
     pasos:
-      - de: pensamiento
-        texto: Lavo los platos y los vasos del desayuno, y los pongo a escurrir.
-      - marca: trastes_lavados
+      - { minijuego: lavar_trastes }
+      - { marca: trastes_lavados }
+      - { de: pensamiento, texto: "Listos. Hasta rechinan." }
   - id: R-trastes
     nombre: Antes de salir, los trastes
     donde: casa
@@ -910,467 +970,723 @@ escenas:
     no: [trastes_lavados]
     frena: true
     pasos:
-      - de: pensamiento
-        texto: Mamá me pidió lavar los trastes antes de salir.
+      - { de: pensamiento, texto: "Los trastes siguen en el fregadero. Hoy me tocan a mí." }
   - id: C-trastes
     nombre: Al volver, los trastes sin lavar
     donde: casa
     al: entrar
     hora: noche
     si: [trastes_pendientes]
-    no: [trastes_lavados, consecuencia_trastes]
+    no: [trastes_lavados]
+    areas: [conducta, a_quien_culpa]
     pasos:
-      - de: madre
-        texto: Llegué y los trastes seguían en el fregadero. Ya los lavé yo.
+      - { de: madre, texto: "Llegué y los trastes seguían ahí. Ya los lavé." }
       - titulo: ¿Qué le dices a mamá?
         opciones:
-          - [CUENTA, "Se me olvidó.", "Mañana te toca a ti."]
-          - [CUENTA, "Me fui al parque y se me pasó.", "Para la otra, primero los trastes."]
-          - [DESACUERDO, "Iba a lavarlos más tarde.", "Ya son las nueve."]
-          - [CALLA, "Quedarme callad{o}.", null]
-      - marca: trastes_lavados
-      - marca: consecuencia_trastes
+          - [RECONOCE, "No los lavé. Me tocaban a mí.", "Sí. Te tocaban a ti."]
+          - [CUENTA, "Se me olvidó.", "A mí se me olvidó cenar."]
+          - [DESACUERDO, "Los iba a lavar al rato.", "Ya es al rato."]
+          - [CALLA, "Quedarme callad{o}.", "Mañana hay trastes nuevos. Eso nunca falla."]
+      - { marca: trastes_lavados }
+  - id: D4-ensayo
+    nombre: El ensayo general
+    donde: escuela_planta_baja
+    al: entrar
+    dia: 4
+    hora: manana
+    areas: [companeros, conducta, sintomas_emocionales]
+    pasos:
+      - { de: lucia, texto: "Ensayo general. Valeria, enséñanos La Cuerda Imposible.", gesto: senala }
+      - { de: pensamiento, texto: "Se enredó al tercer salto. Se cayó. Varios se rieron." }
+      - { efecto: intensidad }
+      - { de: valeria, texto: "¡Tú me distrajiste! ¡Siempre estás estorbando!", gesto: senala }
+      - titulo: Se te calienta la cara. ¿Qué haces?
+        opciones:
+          - [EXPRESA_MALESTAR, "Contestarle: ¡a mí no me grites!", "¡Pues quítate!", enojo]
+          - [SE_RETIRA, "Irme a tomar agua.", "¡Sí, vete!"]
+          - [PREGUNTA, "¿Te lastimaste?", "¡Que no! ¡Déjame!"]
+          - [CALLA, "Tomar aire y no contestar.", "¿Qué me ves?"]
+      - { de: lucia, texto: "Cinco minutos de descanso. Para todo el mundo. Yo incluida." }
+  - id: D4-leo
+    nombre: Leo y el micrófono
+    donde: escuela_planta_baja
+    al: companero_2
+    dia: 4
+    hora: manana
+    tras: D4-ensayo
+    sugerida: true
+    saltable: true
+    areas: [companeros, prosocial]
+    pasos:
+      - { de: leo, texto: "El sábado me toca el micrófono. La maestra dice que tengo buena voz." }
+      - { de: leo, texto: "Nadie me la ha oído. ¿De dónde lo sacó?" }
+      - titulo: ¿Qué le dices a Leo?
+        opciones:
+          - [PREGUNTA, "¿Qué es lo peor que puede pasar?", "Que se me salga un gallo. O dos. Dos gallos ya es una granja."]
+          - [PROPONE, "Practica conmigo.", "Bueno. Probando… uno, dos… ay, no."]
+          - [COMPARTE, "A mí también me tiembla todo.", "Entonces temblamos a dúo."]
+          - [POSPONE, "Luego me cuentas.", "Si me sale la voz, sí."]
+  - id: D4-sam
+    nombre: La huella es de tu número
+    donde: escuela_planta_baja
+    al: companero_3
+    dia: 4
+    hora: manana
+    si: [rompio_ramiro]
+    no: [conto_chuy, conto_sam]
+    areas: [a_quien_culpa, companeros]
+    pasos:
+      - { de: sam, texto: "Medí la huella roja. Es de tu número." }
+      - { de: sam, texto: "No digo nada. Nomás digo que es de tu número." }
+      - titulo: ¿Qué le dices a Sam?
+        opciones:
+          - [RECONOCE, "Fui yo, Sam.", "Ya era hora. Me dolía el lápiz de tanta sospecha."]
+          - [EVITA, "Mucha gente calza igual.", "Mucha. Con agujetas color jamaica, una persona.", cierra]
+          - [PREGUNTA, "¿A quién le vas a decir?", "A nadie. Yo encuentro, no acuso.", cierra]
+          - [SE_RETIRA, "Decirle que se me hace tarde.", "Anoto: se le hizo tarde.", cierra]
+      - { marca: conto_sam }
+      - { marca: conto_sam_jueves }
+      - { de: sam, texto: "¿Y don Chuy ya sabe?" }
+      - { de: pensamiento, texto: "Don Chuy. Esa es la parte difícil." }
+  - id: D4-sam-b
+    nombre: Interrogatorio a los libreros
+    donde: escuela_planta_baja
+    al: companero_3
+    dia: 4
+    hora: manana
+    sugerida: true
+    saltable: true
+    si: [conto_chuy]
+    areas: [companeros]
+    pasos:
+      - { de: sam, texto: "Sigo con el caso de la última página. Interrogué a tres libreros." }
+      - { de: sam, texto: "No hablaron. Son profesionales." }
+  - id: D4-sam-c
+    nombre: Sam no puede dormir
+    donde: escuela_planta_baja
+    al: companero_3
+    dia: 4
+    hora: manana
+    sugerida: true
+    saltable: true
+    si: [conto_sam]
+    no: [conto_chuy, conto_sam_jueves]
+    areas: [a_quien_culpa, companeros]
+    pasos:
+      - { de: sam, texto: "¿Ya le dijiste a don Chuy? No pregunto por nada. Es que no puedo dormir." }
+      - titulo: ¿Qué le dices a Sam?
+        opciones:
+          - [CUENTA, "Todavía no.", "Yo tampoco le digo. Eso no le toca al detective."]
+          - [EXPRESA_MALESTAR, "Me da miedo lo que diga.", "A mí me da miedo el conserje. Cada quien.", miedo]
+          - [EVITA, "Duérmete, Sam.", "Lo intento. Cuento vitroleros."]
+  - id: D4-chuy
+    nombre: Don Chuy, el jueves
+    donde: tiendita
+    al: don_chuy
+    dia: 4
+    sugerida: true
+    saltable: true
+    si: [rompio_ramiro]
+    no: [conto_chuy]
+    areas: [a_quien_culpa, conducta]
+    pasos:
+      - { de: don_chuy, texto: "Le hablé al de los vitroleros. Dice que de esos ya no hacen." }
+      - titulo: ¿Qué le dices a don Chuy?
+        opciones:
+          - [RECONOCE, "Lo de Ramiro fui yo.", "…Cuatro días. Yo ya sospechaba del gato."]
+          - [EVITA, "Una paleta, por favor.", "De mango. Ya no hay de limón.", cierra]
+          - [CALLA, "Ver los dulces y salir.", "Ahí me cierras la puerta.", cierra]
+      - { marca: conto_chuy }
+      - { de: don_chuy, texto: "Te propongo algo: acomódame la mercancía. Lo que salga va para el otro vitrolero." }
+      - { minijuego: trabajo }
+      - { de: don_chuy, texto: "En el frasco dice RAMIRO SEGUNDO. Ahí lo voy juntando. Y a Nico le devuelvo su balón." }
   - id: D4-parque
-    nombre: Una tarde en el parque
+    nombre: Lo que dice Valeria después
     donde: parque
     al: entrar
     dia: 4
     hora: tarde
-    areas: [supervision]
+    areas: [companeros, a_quien_culpa]
     pasos:
-      - de: pensamiento
-        texto: El parque está lleno. Hay niños en los columpios y una señora vendiendo elotes.
-  - id: D4-sam
-    nombre: Sam junta hojas
-    donde: parque
-    al: companero_3
-    dia: 4
-    hora: tarde
-    areas: [companeros, prosocial]
-    pasos:
-      - de: sam
-        texto: Estoy juntando hojas de árboles distintos para ciencias. Me faltan tres.
-      - titulo: ¿Le ayudas a Sam?
+      - { de: valeria, texto: "Te grité y tú no me habías hecho nada." }
+      - { de: valeria, texto: "Me dio coraje que se rieran. Y te lo aventé a ti." }
+      - titulo: ¿Qué le dices a Valeria?
         opciones:
-          - [ACEPTA, "Te ayudo a buscar.", "Va. Busca las que no se parezcan."]
-          - [PREGUNTA, "¿Cómo sabes cuáles te faltan?", "Las tengo pegadas en mi libreta. Mira."]
-          - [POSPONE, "Ahorita no, ando paseando.", "Sale. Al rato paso por la fuente.", cierra]
-      - minijuego: pistas
-      - de: sam
-        texto: Con estas ya completé. Mañana las llevo.
-      - marca: ayudo_sam
-  - id: D4-papa
-    nombre: Papá y el sábado
+          - [ACEPTA, "Ya pasó.", "Igual te lo quería decir."]
+          - [EXPRESA_MALESTAR, "Me dolió.", "Sí. Se te vio en la cara.", tristeza]
+          - [COMPARTE, "Yo también la regué esta semana.", "¿Con quién? …No me digas. O sí."]
+          - [EXPRESA_MALESTAR, "Todavía traigo coraje.", "Va. Cuando se te baje, aquí ando.", enojo]
+      - { de: valeria, texto: "Voy por la cuerda. Esta vez tú brincas y yo cuento." }
+      - { minijuego: cuerda }
+      - { de: valeria, texto: "Hoy nadie estorbó. Bueno, nunca estorbaste." }
+  - id: D4-permiso
+    nombre: Falta una firma
+    donde: casa
+    al: entrar
+    dia: 4
+    hora: noche
+    areas: [representacion_adultos]
+    pasos:
+      - { de: pensamiento, texto: "Falta la firma del permiso para la kermés. Mamá está en la cocina y papá en la sala." }
+  - id: D4-firma-mama
+    nombre: Mamá firma el permiso
+    donde: casa
+    al: mama
+    dia: 4
+    hora: noche
+    no: [permiso_firmado]
+    areas: [representacion_adultos, pedir_ayuda, apoyo_emocional]
+    pasos:
+      - { de: madre, texto: "¿Kermés? Yo vendí gelatinas en la mía. Se me derritieron todas." }
+      - titulo: ¿Qué le dices a mamá?
+        opciones:
+          - [PREGUNTA, "¿Vas a ir?", "Salgo a las doce. Llego corriendo."]
+          - [PIDE_AYUDA, "¿Me ayudas con algo del puesto?", "Pongo molletes. Nadie le dice que no a un mollete."]
+          - [CUENTA, "Papá dice que son tonterías.", "…Eso lo hablo yo con él."]
+          - [ACEPTA, "¿Firmas aquí?", "A ver. Con mi letra bonita."]
+      - { marca: permiso_firmado }
+      - { de: madre, texto: "Listo, firmado. Que no se te olvide en la mesa." }
+  - id: D4-firma-papa
+    nombre: Papá y el permiso
     donde: casa
     al: papa
     dia: 4
     hora: noche
+    no: [permiso_firmado]
     delicada: true
     saltable: true
-    areas: [abuso_emocional, limites, representacion_adultos]
+    areas: [representacion_adultos, abuso_emocional, limites]
     pasos:
-      - efecto: inquietud
-      - de: papa
-        texto: El sábado me vas a ayudar a lavar el carro y a limpiar el patio.
-      - de: yo
-        texto: El sábado me invitaron a jugar al parque.
-      - de: papa
-        texto: Si no me ayudas, olvídate de salir todo el mes.
-      - titulo: ¿Qué le contestas a papá?
-        opciones:
-          - [ACEPTA, "Está bien, te ayudo.", null]
-          - [PROPONE, "¿Puedo ayudarte en la mañana e ir en la tarde?", null]
-          - [DESACUERDO, "Ya había quedado con mis amigos.", null]
-          - [CALLA, "Quedarme callad{o}.", null]
-      - de: papa
-        texto: Aquí las cosas se hacen como yo digo. Ya vete a dormir.
+      - { efecto: inquietud }
+      - { de: papa, texto: "¿Todo el sábado? Y tu familia aquí, que se aguante.", gesto: cruzado }
+      - { de: papa, texto: "Vete, pues. Luego no me pidas nada." }
       - titulo: ¿Qué haces?
         opciones:
-          - [SE_RETIRA, "Irme a mi cuarto.", null]
-          - [EXPRESA_MALESTAR, "No es justo.", null, enojo]
-          - [PIDE_AYUDA, "Le voy a preguntar a mamá cuando llegue.", null]
-          - [CALLA, "Quedarme un rato en la sala sin decir nada.", null, tristeza]
-      - marca: visto_papa_sabado
+          - [PREGUNTA, "¿Entonces no me lo firmas?", null]
+          - [DESACUERDO, "Es un solo día.", null]
+          - [EXPRESA_MALESTAR, "Me siento mal cuando me dices eso.", null, tristeza]
+          - [CALLA, "Quedarme callad{o}.", null]
+      - { de: papa, texto: "Déjalo en la mesa. Ya veré." }
+      - { marca: visto_papa_permiso }
   - id: D4-noche
-    nombre: Antes de dormir, el día 4
+    nombre: Antes de dormir, el jueves
     donde: casa
     al: cama
     dia: 4
     hora: noche
     areas: [sintomas_emocionales]
     pasos:
-      - de: pensamiento
-        texto: Hoy fue un día largo.
-      - titulo: ¿Qué haces antes de dormir?
+      - { de: pensamiento, texto: "Hoy hubo muchos gritos y una cuerda." }
+      - titulo: ¿En qué piensa tu personaje antes de dormir?
         opciones:
-          - [EXPRESA_AGRADO, "Pensar en la competencia de Valeria.", null, alegria]
-          - [EXPRESA_MALESTAR, "Pensar en lo que dijo papá.", null, enojo]
-          - [COMPARTE, "Mandarle un mensaje a Leo.", null]
-          - [ACEPTA, "Dormirme ya.", null, tranquilidad]
-
-  # Día 5: entregan el examen, Leo expone, y en casa piden firmar.
-  - id: D5-manana
-    nombre: La mañana del examen calificado
-    donde: casa
-    al: entrar
-    dia: 5
-    hora: manana
-    areas: [escuela_aprendizaje]
-    pasos:
-      - de: pensamiento
-        texto: Hoy entregan los exámenes del martes.
-      - titulo: ¿Cómo amaneces?
-        opciones:
-          - [EXPRESA_MALESTAR, "Con nervios por la calificación.", null, nervios]
-          - [ACEPTA, "Tranquil{o}.", null, tranquilidad]
-          - [EVITA, "Prefiero no pensar en eso.", null]
-  - id: D5-calif
-    nombre: El examen calificado
-    donde: escuela_planta_baja
-    al: entrar
-    dia: 5
-    hora: manana
-    areas: [escuela_aprendizaje, sintomas_emocionales]
-    pasos:
-      - de: lucia
-        texto: Aquí están sus exámenes. Llévenlos firmados el lunes.
-      - de: pensamiento
-        texto: Saqué seis.
-      - titulo: ¿Qué haces?
-        opciones:
-          - [EXPRESA_MALESTAR, "Esperaba sacar más.", null, tristeza]
-          - [PREGUNTA, "Maestra, ¿puedo ver en qué me equivoqué?", "Sí. A la hora de la salida lo revisamos."]
-          - [CALLA, "Guardar el examen en la mochila.", null]
-          - [ACEPTA, "Pasé. Con eso está bien.", null, tranquilidad]
-      - marca: examen_seis
-  - id: D5-valeria
-    nombre: ¿Cuánto sacaste?
-    donde: escuela_planta_baja
-    al: companero_1
-    dia: 5
-    hora: manana
-    tras: D5-calif
-    sugerida: true
-    saltable: true
-    areas: [companeros]
-    pasos:
-      - de: valeria
-        texto: Yo saqué ocho. ¿Y tú?
-      - titulo: ¿Qué le dices?
-        opciones:
-          - [COMPARTE, "Seis.", "En las de patrones yo también me confundí."]
-          - [EVITA, "Prefiero no decir.", "Va, no hay bronca."]
-          - [PREGUNTA, "¿Cuáles se te hicieron difíciles?", "Las de ordenar. Me tardé mucho."]
-  - id: D5-expo
-    nombre: La exposición de Leo
-    donde: escuela_planta_baja
-    al: pizarron
-    dia: 5
-    hora: manana
-    tras: D5-calif
-    areas: [companeros, prosocial]
-    pasos:
-      - de: lucia
-        texto: Leo, te toca. Pasa al frente.
-      - de: leo
-        texto: Mi tema es… los volcanes. Un volcán es…
-      - de: pensamiento
-        texto: Leo se quedó callado. Algunos se empiezan a reír.
-      - titulo: ¿Qué haces?
-        opciones:
-          - [PREGUNTA, "Levantar la mano: ¿cuál es el volcán más alto?", null]
-          - [PROPONE, "Hacerle una seña para que siga.", null]
-          - [CALLA, "Quedarme callad{o} mirando.", null]
-          - [EVITA, "Mirar hacia otro lado.", null]
-      - de: leo
-        texto: Un volcán es una montaña que por dentro tiene roca derretida. Aquí está mi dibujo.
-      - de: lucia
-        texto: Gracias, Leo. Siguiente equipo.
-      - marca: vio_expo_leo
-  - id: D5-leo
-    nombre: Después de exponer
-    donde: escuela_planta_baja
-    al: companero_2
-    dia: 5
-    hora: manana
-    tras: D5-expo
-    areas: [companeros, apoyo_emocional]
-    pasos:
-      - de: leo
-        texto: Me temblaban las manos. Se me olvidó todo al principio.
-      - titulo: ¿Qué le dices a Leo?
-        opciones:
-          - [COMPARTE, "Tu dibujo del volcán se veía muy bien.", "Lo hice ayer en la noche."]
-          - [PREGUNTA, "¿Qué sentiste cuando se rieron?", "Ganas de salirme del salón."]
-          - [COMPARTE, "A mí me hubiera pasado lo mismo.", "Entonces no soy el único."]
-          - [EVITA, "Cambiar de tema.", "¿Vamos a la cancha?"]
-  - id: D5-casa
-    nombre: El examen para firmar
-    donde: casa
-    al: entrar
-    dia: 5
-    hora: tarde
-    areas: [escuela_aprendizaje, representacion_adultos]
-    pasos:
-      - de: pensamiento
-        texto: Tengo que pedir que me firmen el examen para el lunes.
-      - de: pensamiento
-        texto: Mamá está en la cocina. Papá está en la sala.
-  - id: D5-firma-mama
-    nombre: Mamá firma el examen
-    donde: casa
-    al: mama
-    dia: 5
-    hora: tarde
-    no: [examen_firmado]
-    areas: [representacion_adultos, pedir_ayuda, escuela_aprendizaje]
-    pasos:
-      - de: yo
-        texto: Mamá, ¿me firmas el examen?
-      - de: madre
-        texto: A ver. Un seis. ¿Qué pasó?
-      - titulo: ¿Qué le dices a mamá?
-        opciones:
-          - [CUENTA, "Me confundí en las de patrones.", "Esas también se me hacían difíciles."]
-          - [EXPRESA_MALESTAR, "Me siento mal por la calificación.", "Pasa. La próxima la repasamos juntos.", tristeza]
-          - [PIDE_AYUDA, "¿Me ayudas a estudiar para el próximo?", "Sí. El domingo en la tarde."]
-          - [EVITA, "No sé.", "Bueno. Aquí está la firma."]
-      - de: madre
-        texto: Listo, ya está firmado. Guárdalo en tu mochila.
-      - marca: examen_firmado
-      - marca: firmo_mama
+          - [EXPRESA_AGRADO, "En lo que me hizo reír hoy.", null, alegria]
+          - [EXPRESA_MALESTAR, "En los gritos. Todavía me da coraje.", null, enojo]
+          - [EXPRESA_MALESTAR, "En que nadie me preguntó cómo me fue.", null, soledad]
+          - [ACEPTA, "En nada. Qué a gusto.", null, tranquilidad]
+  # Día 5, viernes: La última página.
   - id: D5-firma-papa
-    nombre: Papá firma el examen
+    nombre: El permiso firmado, después de papá
     donde: casa
-    al: papa
+    al: entrar
     dia: 5
-    hora: tarde
-    no: [examen_firmado]
-    delicada: true
-    saltable: true
-    areas: [representacion_adultos, abuso_emocional, limites]
-    pasos:
-      - de: yo
-        texto: Papá, ¿me firmas el examen?
-      - efecto: inquietud
-      - de: papa
-        texto: ¿Un seis? ¿Para esto vas a la escuela?
-      - titulo: ¿Qué le dices a papá?
-        opciones:
-          - [CUENTA, "Me confundí en las de patrones.", null]
-          - [DESACUERDO, "Pasé el examen.", null]
-          - [EXPRESA_MALESTAR, "No me hables así.", null, enojo]
-          - [CALLA, "Quedarme callad{o}.", null]
-      - de: papa
-        texto: Se acabaron los dibujos hasta que subas esa calificación.
-      - titulo: ¿Qué haces?
-        opciones:
-          - [ACEPTA, "Está bien.", null]
-          - [PREGUNTA, "¿Y si estudio y dibujo un rato?", null]
-          - [SE_RETIRA, "Tomar el examen e irme a mi cuarto.", null]
-          - [CALLA, "Esperar a que firme sin decir nada.", null, tristeza]
-      - de: papa
-        texto: Ahí está tu firma.
-      - marca: examen_firmado
-      - marca: firmo_papa
-  - id: D5-tienda
-    nombre: Las compras de la cena
-    donde: tiendita
-    al: mostrador
-    dia: 5
-    hora: tarde
-    areas: [prosocial, cuidar_de_mas]
-    pasos:
-      - de: don_chuy
-        texto: Buenas tardes. ¿Qué te llevas hoy?
-      - de: mensaje_mama
-        texto: Trae lo que haga falta para la cena con los 120 pesos.
-      - minijuego: tienda
-      - de: don_chuy
-        texto: Aquí está tu cambio. Saludos en tu casa.
-  - id: D5-noche
-    nombre: Antes de dormir, el día 5
-    donde: casa
-    al: cama
-    dia: 5
-    hora: noche
-    areas: [sintomas_emocionales, apoyo_emocional]
-    pasos:
-      - efecto: acompanamiento
-      - de: pensamiento
-        texto: El examen ya está firmado en mi mochila.
-      - titulo: ¿Qué haces antes de dormir?
-        opciones:
-          - [EXPRESA_AGRADO, "Dibujar un rato en mi cuaderno.", null]
-          - [EVITA, "Guardar el cuaderno de dibujo.", null]
-          - [COMPARTE, "Escribirle a Leo cómo me fue.", null]
-          - [ACEPTA, "Dormirme ya.", null]
-
-  # Día 6: entregar el proyecto, no resolverlo sol{o}, el cumpleaños de Sam y la última noche.
-  - id: D6-manana
-    nombre: Mamá antes de la escuela
-    donde: casa
-    al: mama
-    dia: 6
     hora: manana
+    si: [visto_papa_permiso]
+    no: [permiso_firmado]
     areas: [representacion_adultos, apoyo_emocional]
     pasos:
-      - de: madre
-        texto: Hoy entregan su proyecto, ¿verdad? ¿Llevas todo?
-      - titulo: ¿Qué le dices a mamá?
-        opciones:
-          - [ACEPTA, "Sí, ya llevo todo.", "Que les vaya bien."]
-          - [PREGUNTA, "¿Papá sigue con coraje conmigo?", "Tu papá trae mucho trabajo y llega sin ganas de nada. No es por ti."]
-          - [CUENTA, "Papá me trae de malas.", "Luego hablo con él. Ahorita vete, que se hace tarde."]
-          - [EVITA, "Ya me voy.", "Cuídate."]
-  - id: D6-proyecto
-    nombre: Entregar el proyecto
+      - { de: madre, texto: "Encontré tu permiso en la mesa. Ya está firmado." }
+      - { de: madre, texto: "Lo de tu papá lo hablo yo con él. No es por ti." }
+      - { marca: permiso_firmado }
+  - id: D5-firma
+    nombre: El permiso firmado
+    donde: casa
+    al: entrar
+    dia: 5
+    hora: manana
+    no: [permiso_firmado]
+    areas: [representacion_adultos]
+    pasos:
+      - { de: madre, texto: "Encontré tu permiso en la mesa. Ya está firmado." }
+      - { marca: permiso_firmado }
+  - id: D5-lucia
+    nombre: Los globos de la kermés
     donde: escuela_planta_baja
     al: entrar
-    dia: 6
+    dia: 5
     hora: manana
-    areas: [companeros, escuela_aprendizaje, a_quien_culpa]
+    areas: [escuela_aprendizaje, conducta]
     pasos:
-      - de: lucia
-        texto: Hoy presentan el proyecto en parejas. Valeria, ustedes van primero.
-      - de: valeria
-        texto: Se me olvidó la cartulina en mi casa. La dejé en la mesa.
-      - titulo: ¿Qué haces?
-        opciones:
-          - [PROPONE, "Lo explicamos con dibujos en el pizarrón.", "Va. Tú dibujas y yo explico."]
-          - [PIDE_AYUDA, "Le pedimos a la maestra pasar al final.", "Sí, vamos a decirle."]
-          - [DESACUERDO, "Era tu parte traerla.", "Ya sé. Perdón.", enojo]
-          - [CALLA, "Quedarme callad{o}.", "¿Qué hacemos?"]
-      - de: lucia
-        texto: Adelante, cuando estén listos.
-      - minijuego: trabajo
-      - de: valeria
-        texto: Ya pasó. Al final sí nos salió.
-      - marca: proyecto_entregado
-  - id: D6-leo
-    nombre: Leo se da cuenta
+      - { de: lucia, texto: "Mañana abrimos a las once. Leo, micrófono. Los demás, a su puesto." }
+      - { de: lucia, texto: "Faltan los globos. Cinco por puesto. Con cuidado, que el conserje brinca." }
+      - { minijuego: globos }
+      - { de: pensamiento, texto: "Me mareé tantito. El conserje brincó de todos modos." }
+      - { de: lucia, texto: "Don Chuy pone el agua de jamaica, si consigue en qué." }
+  - id: D5-sam
+    nombre: La libreta de Sam
     donde: escuela_planta_baja
-    al: companero_2
-    dia: 6
+    al: companero_3
+    dia: 5
     hora: manana
-    areas: [companeros, pedir_ayuda, apoyo_emocional]
+    si: [rompio_ramiro]
+    no: [conto_chuy, conto_sam]
+    areas: [a_quien_culpa, companeros, apoyo_emocional]
     pasos:
-      - de: leo
-        texto: Ayer en la salida te vi muy callad{o}. ¿Pasó algo?
-      - titulo: ¿Qué le dices a Leo?
+      - { de: sam, texto: "Huella de tu número. Agujetas color jamaica. Y brincas cuando digo Ramiro." }
+      - { de: sam, texto: "Resuelto. Y no se lo voy a decir a nadie. Eso no le toca al detective." }
+      - { marca: tiene_libreta }
+      - { de: sam, texto: "Toma la libreta del caso. La última página está en blanco." }
+      - titulo: ¿Qué le dices a Sam?
         opciones:
-          - [CUENTA, "Pasaron cosas en mi casa.", "¿Quieres contarme? Si prefieres, vamos juntos con la orientadora."]
-          - [CUENTA, "Me sentí mal por el examen.", "A mí me pasó con el de mate."]
-          - [EVITA, "No es nada.", "Va. Si un día quieres contarme, aquí estoy."]
-          - [POSPONE, "Luego te cuento.", "Va. Aquí estoy."]
-      - marca: hablo_con_leo
-  - id: D6-orientadora
+          - [RECONOCE, "Sí. Fui yo.", "Ya sé. Pero se oye distinto cuando lo dices tú."]
+          - [PREGUNTA, "¿Por qué me la das?", "Porque el final no lo escribo yo."]
+          - [EXPRESA_MALESTAR, "Me da miedo lo que diga don Chuy.", "Normal. Si quieres, te acompaño.", miedo]
+          - [CALLA, "Guardar la libreta.", "Ese silencio ya no lo anoto."]
+  - id: D5-sam-b
+    nombre: La libreta de Sam, con el caso cerrado
+    donde: escuela_planta_baja
+    al: companero_3
+    dia: 5
+    hora: manana
+    si: [conto_chuy]
+    no: [tiene_libreta]
+    areas: [companeros]
+    pasos:
+      - { de: sam, texto: "Cerré la libreta de Ramiro. Don Chuy ya sabe quién fue y yo me quedé sin misterio." }
+      - { marca: tiene_libreta }
+      - { de: sam, texto: "Quédatela. Le sobra la última página." }
+  - id: D5-sam-c
+    nombre: La libreta de Sam, si ya lo sabía
+    donde: escuela_planta_baja
+    al: companero_3
+    dia: 5
+    hora: manana
+    si: [conto_sam]
+    no: [conto_chuy, tiene_libreta]
+    areas: [a_quien_culpa, companeros, apoyo_emocional]
+    pasos:
+      - { de: sam, texto: "Es el único caso en que el sospechoso me contó todo. Nadie me va a creer." }
+      - { marca: tiene_libreta }
+      - { de: sam, texto: "Toma la libreta. La última página está en blanco." }
+      - titulo: ¿Qué le dices a Sam?
+        opciones:
+          - [PREGUNTA, "¿Por qué me la das?", "Porque el final no lo escribo yo."]
+          - [EXPRESA_MALESTAR, "Me da miedo lo que diga don Chuy.", "Normal. Si quieres, te acompaño.", miedo]
+          - [CALLA, "Guardar la libreta.", "Ese silencio ya no lo anoto."]
+  - id: D5-orientadora
     nombre: Volver con la orientadora
     donde: escuela_planta_baja
     al: orientadora
-    dia: 6
+    dia: 5
     hora: manana
+    si: [hablo_orientadora]
     delicada: true
     saltable: true
     areas: [pedir_ayuda, representacion_adultos, apoyo_emocional]
     pasos:
-      - efecto: acompanamiento
-      - de: orientadora
-        texto: Pasa. Aquí sigo, como te dije.
-      - de: orientadora
-        texto: Mi trabajo es cuidarte. Si algo te pone en riesgo, busco a otros adultos que te protejan, y antes te lo digo.
-      - titulo: ¿Qué haces?
-        opciones:
-          - [CUENTA, "En mi casa pasan cosas que no me gustan.", "Gracias por contármelo. Te escucho."]
-          - [PREGUNTA, "¿Le van a decir a mi papá?", "Primero lo platicamos tú y yo. Nada pasa sin que lo sepas."]
-          - [PIDE_AYUDA, "¿Me ayuda a hablar con mi mamá?", "Sí. Podemos buscarla juntos."]
-          - [SE_RETIRA, "Mejor regreso otro día.", "Está bien. La puerta sigue abierta.", cierra]
-      - de: orientadora
-        texto: ¿Quién es un adulto con el que te sientes segur{o}?
+      - { efecto: acompanamiento }
+      - { de: orientadora, texto: "Pasa. Aquí sigo, como te dije.", gesto: asiente }
+      - { de: orientadora, texto: "Mi trabajo es cuidarte. Si algo te pone en riesgo, busco a otros adultos que te protejan, y antes te lo digo." }
+      - { de: orientadora, texto: "¿Quién es un adulto con el que te sientes segur{o}?" }
       - titulo: ¿A quién eliges?
         opciones:
-          - [CUENTA, "Mi mamá.", "Lo tendremos en cuenta."]
+          - [CUENTA, "Mi mamá.", "La buscamos juntos, si quieres."]
           - [CUENTA, "La maestra Lucía.", "Ella también está aquí para ti."]
           - [CUENTA, "Usted.", "Aquí me encuentras todos los días."]
           - [CALLA, "No sé.", "No pasa nada. Lo pensamos juntos."]
-      - marca: adulto_seguro
-  - id: D6-parque
-    nombre: El cumpleaños de Sam
-    donde: parque
+  - id: D5-tienda
+    nombre: La jamaica en cubeta
+    donde: tiendita
+    al: entrar
+    dia: 5
+    hora: tarde
+    si: [rompio_ramiro]
+    no: [conto_chuy]
+    areas: [a_quien_culpa, conducta, prosocial]
+    pasos:
+      - { de: don_chuy, texto: "Mañana llevo la jamaica en cubeta. No es lo mismo." }
+      - { de: don_chuy, texto: "Tu mamá encargó lo de los molletes. Tú escoges." }
+      - { minijuego: tienda }
+      - { marca: compro_molletes }
+      - { de: don_chuy, texto: "¿Se te ofrece otra cosa?" }
+      - titulo: ¿Qué le dices a don Chuy?
+        opciones:
+          - [RECONOCE, "Lo de Ramiro fui yo.", "…Toda la semana lo traías cargando."]
+          - [POSPONE, "Mañana le digo algo.", "Mañana estoy en la kermés. Con la cubeta.", cierra]
+          - [EVITA, "En cubeta también sabe rica.", "Eso dices porque no conociste bien a Ramiro.", cierra]
+          - [CALLA, "Despedirme.", "Saludos en tu casa.", cierra]
+      - { marca: conto_chuy }
+      - { de: don_chuy, texto: "Te propongo algo: acomódame la mercancía. Lo que salga va para el otro vitrolero." }
+      - { minijuego: trabajo }
+      - { de: don_chuy, texto: "Con lo del frasco alcanza para uno chiquito. Se va a llamar Ramiro Segundo." }
+  - id: D5-tienda-b
+    nombre: Ramiro Segundo
+    donde: tiendita
+    al: entrar
+    dia: 5
+    hora: tarde
+    si: [conto_chuy]
+    no: [compro_molletes]
+    areas: [prosocial, cuidar_de_mas]
+    pasos:
+      - { efecto: alegria }
+      - { de: don_chuy, texto: "Mira quién llegó: Ramiro Segundo. Más flaco, pero con actitud.", gesto: senala }
+      - { de: don_chuy, texto: "Tu mamá encargó lo de los molletes. Tú escoges." }
+      - { minijuego: tienda }
+      - { marca: compro_molletes }
+      - { de: don_chuy, texto: "Mañana lo estrenamos en la kermés. Ya le dije que sin nervios." }
+  - id: D5-tienda-c
+    nombre: Lo de los molletes
+    donde: tiendita
+    al: entrar
+    dia: 5
+    hora: tarde
+    no: [rompio_ramiro]
+    areas: [prosocial, cuidar_de_mas]
+    pasos:
+      - { de: don_chuy, texto: "Tu mamá encargó lo de los molletes. Tú escoges." }
+      - { minijuego: tienda }
+      - { de: don_chuy, texto: "Mañana nos vemos en la kermés. Llevo la jamaica." }
+  - id: D5-mama
+    nombre: Mamá también lo vio
+    donde: casa
+    al: entrar
+    dia: 5
+    hora: noche
+    si: [visto_papa]
+    areas: [apoyo_emocional, representacion_adultos, abuso_emocional]
+    pasos:
+      - { efecto: acompanamiento }
+      - { de: madre, texto: "Ven. El martes oí lo que te dijo tu papá de tu letrero." }
+      - { de: madre, texto: "Eso no te toca arreglarlo a ti. Es cosa de adultos, y lo estoy hablando con él." }
+      - titulo: ¿Qué le dices a mamá?
+        opciones:
+          - [EXPRESA_MALESTAR, "Me dolió.", "A mí también me dolió oírlo.", tristeza]
+          - [PREGUNTA, "¿Siempre va a ser así?", "No sé. Pero ya no me voy a quedar callada."]
+          - [COMPARTE, "Darle un abrazo.", "Ay. Se me van a quemar los molletes."]
+          - [CALLA, "No decir nada.", "No tienes que decir nada."]
+      - { marca: mama_elefante }
+      - { de: pensamiento, texto: "Mamá también lo vio. Pensé que nadie lo veía." }
+  - id: D5-noche
+    nombre: Antes de dormir, el viernes
+    donde: casa
+    al: cama
+    dia: 5
+    hora: noche
+    areas: [sintomas_emocionales, a_quien_culpa]
+    pasos:
+      - { de: pensamiento, texto: "Mañana es la kermés." }
+      - titulo: ¿En qué piensa tu personaje antes de dormir?
+        opciones:
+          - [EXPRESA_AGRADO, "En la kermés. Ya quiero que sea mañana.", null, alegria]
+          - [EXPRESA_MALESTAR, "En que algo salga mal. Qué nervios.", null, nervios]
+          - [EXPRESA_MALESTAR, "En algo que no he dicho. Me siento mal por eso.", null, culpa]
+          - [ACEPTA, "En nada. Qué a gusto.", null, tranquilidad]
+  # Día 6, sábado: La kermés.
+  - id: D6-manana
+    nombre: Sábado de kermés
+    donde: casa
+    al: entrar
+    dia: 6
+    hora: manana
+    areas: [escuela_aprendizaje]
+    pasos:
+      - { de: pensamiento, texto: "Sábado, y voy a la escuela por gusto. Que nadie se entere." }
+  - id: D6-abre
+    nombre: Leo y el gallo
+    donde: escuela_planta_baja
+    al: entrar
+    dia: 6
+    hora: manana
+    areas: [companeros, prosocial]
+    pasos:
+      - { de: lucia, texto: "Leo, el micrófono es tuyo.", gesto: senala }
+      - { de: pensamiento, texto: "Leo abrió la boca y no salió nada. Alguien se rio." }
+      - titulo: ¿Qué haces?
+        opciones:
+          - [PROPONE, "Subirme junto a él.", null]
+          - [COMPARTE, "Gritar: ¡que salga el gallo!", null]
+          - [CALLA, "Quedarme donde me vea.", null]
+          - [EVITA, "Mirar mis tenis.", null]
+      - { de: leo, texto: "Qui… qui… ¡quiquiriquí! Listo, ya salió el gallo. ¡Empieza la kermés!", gesto: gallo }
+      - { efecto: alegria }
+      - { de: pensamiento, texto: "Se rieron otra vez. Ahora con él." }
+  - id: D6-letrero
+    nombre: El letrero, colgado
+    donde: escuela_planta_baja
+    al: entrar
+    dia: 6
+    hora: manana
+    tras: D6-abre
+    si: [lleva_letrero]
+    pasos:
+      - { de: pensamiento, texto: "Mi letrero está colgado al frente del puesto. Se ve desde la entrada." }
+  - id: D6-letrero-b
+    nombre: El letrero que hizo Leo
+    donde: escuela_planta_baja
+    al: entrar
+    dia: 6
+    hora: manana
+    tras: D6-abre
+    no: [lleva_letrero]
+    pasos:
+      - { de: pensamiento, texto: "El letrero del puesto lo hizo Leo en cinco minutos. Dice KERMES sin acento." }
+  - id: D6-cuerda
+    nombre: Mi puesto, La Cuerda Imposible
+    donde: escuela_planta_baja
+    al: companero_1
+    dia: 6
+    hora: manana
+    tras: D6-abre
+    si: [puesto_cuerda]
+    areas: [companeros, prosocial]
+    pasos:
+      - { de: valeria, texto: "Ya hay fila. Enséñales cómo se hace." }
+      - { minijuego: cuerda }
+      - { de: valeria, texto: "Nadie más pasó de cinco. Negocio redondo." }
+  - id: D6-retratos
+    nombre: Mi puesto, Retratos
+    donde: escuela_planta_baja
+    al: companero_2
+    dia: 6
+    hora: manana
+    tras: D6-abre
+    si: [puesto_retratos]
+    areas: [companeros, prosocial]
+    pasos:
+      - { de: leo, texto: "Todos quieren su retrato y yo nada más tengo dos manos. Haz uno." }
+      - { minijuego: retrato }
+      - { de: leo, texto: "La señora dice que es igualita. Pagó doble." }
+      - { de: leo, texto: "Por cierto, ya sé qué animal eres: ajolote. Le vuelve a crecer lo que se le rompe." }
+  - id: D6-tesoro
+    nombre: Mi puesto, El Tesoro
+    donde: escuela_planta_baja
     al: companero_3
     dia: 6
-    hora: tarde
-    areas: [companeros, supervision, pedir_ayuda]
+    hora: manana
+    tras: D6-abre
+    si: [puesto_tesoro]
+    areas: [companeros, prosocial]
     pasos:
-      - de: sam
-        texto: Mañana es mi cumpleaños. Voy a hacer una comida en mi casa. ¿Vienes?
-      - titulo: ¿Qué le dices a Sam?
+      - { de: sam, texto: "Escondí el tesoro tan bien que ya no lo encuentro. Disimula y busca." }
+      - { minijuego: pistas }
+      - { de: sam, texto: "Lo traía en la bolsa. De esto no se habla." }
+  - id: D6-visita-cuerda
+    nombre: Visita a La Cuerda Imposible
+    donde: escuela_planta_baja
+    al: companero_1
+    dia: 6
+    hora: manana
+    tras: D6-abre
+    no: [puesto_cuerda]
+    sugerida: true
+    saltable: true
+    areas: [companeros]
+    pasos:
+      - { de: valeria, texto: "Cinco saltos y te llevas un aplauso. Es lo que hay." }
+      - { minijuego: cuerda }
+      - { de: valeria, texto: "Aplauso. Yo cumplo.", gesto: aplaude }
+  - id: D6-visita-retratos
+    nombre: Visita a Retratos
+    donde: escuela_planta_baja
+    al: companero_2
+    dia: 6
+    hora: manana
+    tras: D6-abre
+    no: [puesto_retratos]
+    sugerida: true
+    saltable: true
+    areas: [companeros]
+    pasos:
+      - { de: leo, texto: "Ya sé qué animal eres. Pero primero dibújame a mí." }
+      - { minijuego: retrato }
+      - { de: leo, texto: "Tú eres ajolote. Le vuelve a crecer lo que se le rompe." }
+  - id: D6-visita-tesoro
+    nombre: Visita a El Tesoro
+    donde: escuela_planta_baja
+    al: companero_3
+    dia: 6
+    hora: manana
+    tras: D6-abre
+    no: [puesto_tesoro]
+    sugerida: true
+    saltable: true
+    areas: [companeros]
+    pasos:
+      - { de: sam, texto: "Hay tres tesoros. No te voy a decir que uno es una libreta." }
+      - { minijuego: pistas }
+      - { de: sam, texto: "¿Quién te dijo?" }
+  - id: D6-chuy
+    nombre: Don Chuy en la kermés
+    donde: escuela_planta_baja
+    al: don_chuy
+    dia: 6
+    hora: manana
+    tras: D6-abre
+    si: [rompio_ramiro]
+    no: [conto_chuy]
+    sugerida: true
+    saltable: true
+    areas: [a_quien_culpa, conducta]
+    pasos:
+      - { de: don_chuy, texto: "Jamaica en cubeta. Sabe igual. Se ve triste." }
+      - titulo: ¿Qué le dices a don Chuy?
         opciones:
-          - [ACEPTA, "Sí, ahí voy.", "Va. Es a las dos."]
-          - [PREGUNTA, "Primero tengo que pedir permiso.", "Va. Me avisas."]
-          - [EXPRESA_MALESTAR, "Mi papá dijo que no puedo salir.", "Ah. Si te dejan, ahí te espero.", tristeza]
-          - [POSPONE, "Te digo mañana.", "Sale."]
-      - marca: invitacion_sam
-  - id: D6-permiso
-    nombre: Pedir permiso
-    donde: casa
-    al: mama
+          - [RECONOCE, "Lo de Ramiro fui yo. El lunes.", "…Del lunes al sábado. Largo, ¿no?"]
+          - [EVITA, "Un vaso, por favor.", "Con cuidado. La cubeta no tiene llave.", cierra]
+          - [CALLA, "Tomarme el agua y ya.", "Provecho.", cierra]
+      - { marca: conto_chuy }
+      - { marca: conto_sabado }
+      - { de: don_chuy, texto: "Ten el cucharón. Ayúdame a servir, que se hizo fila." }
+      - { de: pensamiento, texto: "Servimos hasta que se vio el fondo de la cubeta." }
+  - id: D6-chuy-b
+    nombre: Ramiro Segundo en la kermés
+    donde: escuela_planta_baja
+    al: don_chuy
+    dia: 6
+    hora: manana
+    tras: D6-abre
+    si: [conto_chuy]
+    no: [conto_sabado]
+    sugerida: true
+    saltable: true
+    pasos:
+      - { de: don_chuy, texto: "Ramiro Segundo. Chiquito, pero cumplidor. Ten tu vaso." }
+  - id: D6-nico
+    nombre: Nico sin agua
+    donde: escuela_planta_baja
+    al: nico
+    dia: 6
+    hora: manana
+    tras: D6-abre
+    si: [rompio_ramiro]
+    no: [conto_chuy]
+    sugerida: true
+    saltable: true
+    areas: [a_quien_culpa, companeros, prosocial]
+    pasos:
+      - { de: nico, texto: "Don Chuy no me quiso servir. Dice que a los de los balones, no." }
+      - titulo: ¿Qué haces?
+        opciones:
+          - [RECONOCE, "Voy a decirle que fui yo.", "¿Ahorita? …Voy contigo."]
+          - [COMPARTE, "Darle de mi vaso.", "Gracias. Sabe a cubeta."]
+          - [CALLA, "Quedarme callad{o}.", "Ni modo. Tomo de la llave."]
+  - id: D6-nico-b
+    nombre: Tiros con Nico en la kermés
+    donde: escuela_planta_baja
+    al: nico
+    dia: 6
+    hora: manana
+    tras: D6-abre
+    si: [conto_chuy]
+    sugerida: true
+    saltable: true
+    areas: [companeros]
+    pasos:
+      - { de: nico, texto: "Don Chuy me sirvió doble. ¿Unos tiros? Sin vitroleros cerca." }
+      - { minijuego: tiro }
+      - { de: nico, texto: "Ningún herido. Vamos mejorando." }
+  - id: D6-foto
+    nombre: La foto de grupo
+    donde: escuela_planta_baja
+    al: asta
+    dia: 6
+    hora: manana
+    tras: [D6-cuerda, D6-retratos, D6-tesoro]
+    areas: [sintomas_emocionales, companeros, representacion_adultos]
+    pasos:
+      - { de: madre, texto: "¡Ya llegué! ¡Traigo molletes!", gesto: saluda }
+      - { de: lucia, texto: "¡Foto de grupo! Junto a la bandera. Todos digan: ¡jamaica!", gesto: senala }
+      - titulo: ¿Con qué cara sales?
+        opciones:
+          - [EXPRESA_AGRADO, "Con una sonrisa de a de veras.", null, alegria]
+          - [EVITA, "Con una sonrisa, aunque no traiga ganas.", null]
+          - [COMPARTE, "Con la cara que traigo.", null]
+          - [PROPONE, "Con cara de ajolote.", null]
+      - { efecto: alegria }
+      - { de: leo, texto: "Salí con los ojos cerrados. Otra vez." }
+  - id: D6-camino
+    nombre: De regreso con mamá
+    donde: calle
+    al: entrar
     dia: 6
     hora: tarde
-    si: [invitacion_sam]
-    areas: [pedir_ayuda, representacion_adultos, supervision]
+    tras: D6-foto
+    areas: [apoyo_emocional, representacion_adultos, cuidar_de_mas]
     pasos:
-      - de: yo
-        texto: Mamá, mañana es el cumpleaños de Sam. ¿Puedo ir?
-      - de: madre
-        texto: ¿Ya le dijiste a tu papá?
-      - titulo: ¿Qué le contestas?
+      - { de: madre, texto: "Se acabaron los molletes. No probé ni uno." }
+      - titulo: ¿Qué haces?
         opciones:
-          - [CUENTA, "Me dijo que no puedo salir en todo el mes.", "Déjame hablar con él."]
-          - [PIDE_AYUDA, "¿Le puedes decir tú?", "Sí, yo le digo."]
-          - [EVITA, "Todavía no.", "Pregúntale primero a él."]
-          - [POSPONE, "Mejor no voy.", "¿Seguro? Lo platicamos en la cena."]
-      - marca: pidio_permiso
-  - id: D6-cena
-    nombre: La última cena de la semana
+          - [COMPARTE, "Darle el que guardé.", "¿Me guardaste uno? Frío y todo, está buenísimo."]
+          - [PROPONE, "Hacemos más en la casa.", "Va. Tú prendes la estufa. Y tú la apagas."]
+          - [CUENTA, "Yo me comí tres.", "Con razón no salían las cuentas."]
+          - [CALLA, "Caminar a su lado.", "Qué a gusto se camina así."]
+  - id: D6-caso
+    nombre: El caso Ramiro, si lo dijo
     donde: casa
-    al: mesa
+    al: entrar
     dia: 6
     hora: noche
-    areas: [representacion_adultos, supervision]
+    si: [conto_chuy]
     pasos:
-      - de: madre
-        texto: ¿Cómo les fue con el proyecto?
-      - titulo: ¿Qué cuentas?
-        opciones:
-          - [CUENTA, "Se nos olvidó la cartulina, pero lo presentamos.", "¿Y cómo le hicieron?"]
-          - [CUENTA, "Fui con la orientadora.", "¿Y de qué platicaron?"]
-          - [EVITA, "Bien.", "Ah, bueno."]
-          - [CALLA, "Seguir comiendo.", null]
-      - de: papa
-        texto: Yo te ayudo el sábado temprano con el carro, y en la tarde ya veremos.
-      - titulo: ¿Qué le dices a papá?
-        opciones:
-          - [ACEPTA, "Está bien.", null]
-          - [PREGUNTA, "¿Entonces sí puedo ir con Sam?", null]
-          - [CALLA, "No decir nada.", null]
+      - { de: pensamiento, texto: "Caso Ramiro: lo rompí el lunes y lo dije. Caso cerrado." }
+  - id: D6-caso-b
+    nombre: El caso Ramiro, si no lo dijo
+    donde: casa
+    al: entrar
+    dia: 6
+    hora: noche
+    si: [rompio_ramiro]
+    no: [conto_chuy]
+    areas: [a_quien_culpa]
+    pasos:
+      - { de: pensamiento, texto: "Caso Ramiro: lo rompí el lunes. Don Chuy todavía no sabe quién fue." }
+  - id: D6-elefante
+    nombre: Ya son dos los que lo ven
+    donde: casa
+    al: entrar
+    dia: 6
+    hora: noche
+    si: [mama_elefante, oyo_elefante]
+    pasos:
+      - { de: pensamiento, texto: "El elefante sigue en el comedor. Pero ya somos dos los que lo vemos." }
   - id: D6-cierre
-    nombre: La última noche de la historia
+    nombre: La última página, en la libreta de Sam
     donde: casa
     al: cama
     dia: 6
     hora: noche
-    areas: [representacion_adultos, apoyo_emocional]
+    si: [tiene_libreta]
+    areas: [sintomas_emocionales, apoyo_emocional]
     pasos:
-      - efecto: acompanamiento
-      - de: pensamiento
-        texto: Esta semana pasaron muchas cosas.
-      - titulo: ¿A quién quieres ver mañana?
+      - { efecto: acompanamiento }
+      - { de: pensamiento, texto: "En la libreta de Sam queda una página en blanco. La última." }
+      - titulo: ¿En qué piensa tu personaje antes de dormir?
         opciones:
-          - [EXPRESA_AGRADO, "A Leo.", null]
-          - [EXPRESA_AGRADO, "A Valeria y a Sam.", null]
-          - [EXPRESA_AGRADO, "A mamá.", null]
-          - [CALLA, "A nadie. Quiero estar sol{o}.", null, soledad]
+          - [EXPRESA_AGRADO, "En la kermés. Estuvo buenísima.", null, alegria]
+          - [EXPRESA_MALESTAR, "En que ya se acabó. Me da tristeza.", null, tristeza]
+          - [EXPRESA_MALESTAR, "En algo que sigo cargando. Me preocupa.", null, nervios]
+          - [ACEPTA, "En nada. Qué a gusto.", null, tranquilidad]
+      - { minijuego: ultima_pagina }
+      - { de: pensamiento, texto: "El lunes empieza otra semana. A ver qué nos toca." }
+  - id: D6-cierre-b
+    nombre: La última página, en su cuaderno
+    donde: casa
+    al: cama
+    dia: 6
+    hora: noche
+    no: [tiene_libreta]
+    areas: [sintomas_emocionales, apoyo_emocional]
+    pasos:
+      - { efecto: acompanamiento }
+      - { de: pensamiento, texto: "En mi cuaderno queda una página en blanco. La última." }
+      - titulo: ¿En qué piensa tu personaje antes de dormir?
+        opciones:
+          - [EXPRESA_AGRADO, "En la kermés. Estuvo buenísima.", null, alegria]
+          - [EXPRESA_MALESTAR, "En que ya se acabó. Me da tristeza.", null, tristeza]
+          - [EXPRESA_MALESTAR, "En algo que sigo cargando. Me preocupa.", null, nervios]
+          - [ACEPTA, "En nada. Qué a gusto.", null, tranquilidad]
+      - { minijuego: ultima_pagina }
+      - { de: pensamiento, texto: "El lunes empieza otra semana. A ver qué nos toca." }
   # Días libres, después de la historia (docs/diseno.md): cada escena libre se repite una vez por día.
   # Nadie las anuncia (regla 12 de docs/metodologia.md): si el niño come, se acerca o trabaja, es por su cuenta.
   - id: L-comer
@@ -1511,36 +1827,12 @@ escenas:
             - null
             - nervios
   # Vida cotidiana del storyboard (jornadas 5 y 8+): variedad de días libres, sin moraleja.
-  - id: L-feria
-    nombre: Feria del patio (día libre)
-    donde: escuela_planta_baja
-    al: companero_3
-    libre: true
-    hora: tarde
-    saltable: true
-    areas:
-      - companeros
-      - prosocial
-    pasos:
-      - de: sam
-        texto: Hoy hay feria en el patio. Hay puestos, juegos y premios. ¿Vienes?
-      - titulo: ¿Vas a la feria con Sam?
-        opciones:
-          - - ACEPTA
-            - Sí, vamos.
-            - Vamos a ver los puestos.
-          - - POSPONE
-            - Ahorita no puedo.
-            - Sale. Aquí seguimos.
-            - cierra
-      - efecto: alegria
-      - minijuego: pistas
   - id: L-desacuerdo
     nombre: Valeria y la idea del juego (día libre)
     donde: escuela_planta_baja
     al: companero_1
     libre: true
-    hora: tarde
+    hora: manana
     si:
       - conocio_valeria
     saltable: true
@@ -1600,13 +1892,13 @@ escenas:
     donde: casa
     al: sillon
     libre: true
-    hora: tarde
+    hora: noche
     areas:
       - sintomas_emocionales
       - supervision
     pasos:
       - de: pensamiento
-        texto: Está lloviendo y no se puede salir al patio.
+        texto: Está lloviendo. Se oye en el tinaco.
       - titulo: ¿Qué haces en la casa?
         opciones:
           - - ACEPTA
@@ -1619,8 +1911,8 @@ escenas:
             - Pongo un juego de mesa.
             - Hay tiempo para jugar.
             - cierra
-  - id: L-barrio
-    nombre: Caminar por el barrio (día libre)
+  - id: L-paseo
+    nombre: Caminar por la calle (día libre)
     donde: calle
     al: vecino_1
     libre: true
@@ -1655,6 +1947,13 @@ pendientes:
     objeto: fregadero
     etiqueta: Fregadero
     mision: Lavar el sartén quemado
+  - id: lavar-tenis
+    abre: tenis_rojos
+    cierra: tenis_limpios
+    lugar: casa
+    objeto: lavadero
+    etiqueta: Lavadero
+    mision: Lavar los tenis
   - id: lavar-trastes
     abre: trastes_pendientes
     cierra: trastes_lavados
@@ -1667,40 +1966,41 @@ pendientes:
 hitos:
   - { dia: 1, hora: manana, lugar: escuela_planta_baja, mision: Alistarte e ir a la escuela, etiqueta: Escuela, cumple: [U01a, U01b] }
   - { dia: 1, hora: manana, lugar: escuela_planta_baja, mision: Salir al patio de la escuela para el recreo, etiqueta: Patio, cumple: [R01] }
-  - { dia: 1, hora: manana, lugar: calle, mision: Salir de la escuela a la calle para volver a casa, etiqueta: Salir a la calle }
-  - { dia: 1, hora: tarde, lugar: calle, mision: Salir a la calle para ayudar con las compras, etiqueta: Calle, cumple: [C03] }
-  - { dia: 1, hora: tarde, lugar: casa, mision: Regresar a casa para descansar, etiqueta: Casa }
+  - { dia: 1, hora: manana, lugar: calle, mision: Salir de la escuela para regresar a casa, etiqueta: Salir a la calle }
+  - { dia: 1, hora: tarde, lugar: tiendita, mision: Ir a la tiendita por lo de la cena, etiqueta: Tiendita, cumple: [D1-tienda, D1-tienda-b] }
+  - { dia: 1, hora: tarde, lugar: casa, mision: Regresar a casa, etiqueta: Casa }
   - { dia: 1, hora: noche, lugar: casa, objeto: cama, mision: Ir a tu cama para dormir, etiqueta: A dormir }
-  - { dia: 2, hora: manana, lugar: escuela_planta_baja, mision: Ir a la escuela para el examen, etiqueta: Escuela, cumple: [X01] }
+  - { dia: 2, hora: manana, lugar: escuela_planta_baja, mision: Ir a la escuela, etiqueta: Escuela, cumple: [X01] }
+  - { dia: 2, hora: manana, lugar: escuela_planta_baja, mision: Elegir puesto para la kermés en el patio, etiqueta: Patio, cumple: [D2-puesto-valeria, D2-puesto-leo, D2-puesto-sam] }
   - { dia: 2, hora: manana, lugar: calle, mision: Salir de la escuela para regresar a casa, etiqueta: Salir a la calle }
-  - { dia: 2, hora: tarde, lugar: casa, objeto: mesa, mision: Hacer la tarea en el comedor, etiqueta: Tarea, cumple: [D2-tarea] }
-  - { dia: 2, hora: noche, lugar: casa, objeto: cama, mision: Dormir en tu cama para descansar, etiqueta: A dormir }
-  - { dia: 3, hora: manana, lugar: escuela_planta_baja, mision: Preparar el proyecto en parejas en el salón, etiqueta: Escuela, cumple: [C02] }
-  - { dia: 3, hora: manana, lugar: calle, mision: Salir de la escuela para regresar a casa, etiqueta: Salir a la calle }
-  - { dia: 3, hora: tarde, lugar: biblioteca_planta_baja, mision: Ir a la biblioteca por libros para el proyecto, etiqueta: Biblioteca, cumple: [D3-biblio] }
+  - { dia: 2, hora: tarde, lugar: parque, mision: Pasar por el parque, etiqueta: Parque, cumple: [D2-parque, D2-parque-b, C-nico] }
+  - { dia: 2, hora: tarde, lugar: casa, mision: Regresar a casa, etiqueta: Casa }
+  - { dia: 2, hora: noche, lugar: casa, objeto: mesa, mision: Hacer el letrero para la kermés, etiqueta: Letrero, cumple: [E2-01] }
+  - { dia: 2, hora: noche, lugar: casa, objeto: cama, mision: Ir a tu cama para dormir, etiqueta: A dormir }
+  - { dia: 3, hora: manana, lugar: escuela_planta_baja, mision: Ir a la escuela, etiqueta: Escuela, cumple: [C02] }
+  - { dia: 3, hora: manana, lugar: calle, mision: Salir de la escuela rumbo a la biblioteca, etiqueta: Salir a la calle }
+  - { dia: 3, hora: tarde, lugar: biblioteca_planta_baja, mision: Ayudar en la biblioteca con un cuento, etiqueta: Biblioteca, cumple: [D3-biblio] }
+  - { dia: 3, hora: tarde, lugar: biblioteca_planta_alta, mision: Subir las hojas del cuento a la planta alta, etiqueta: Planta alta, cumple: [D3-cuentera] }
   - { dia: 3, hora: tarde, lugar: casa, mision: Regresar a casa, etiqueta: Casa }
-  - { dia: 3, hora: noche, lugar: casa, objeto: mesa, mision: Cenar en el comedor, etiqueta: Cena, cumple: [D3-cena] }
-  - { dia: 3, hora: noche, lugar: casa, objeto: cama, mision: Dormir en tu cama, etiqueta: A dormir }
-  - { dia: 4, hora: manana, lugar: casa, objeto: mesa, mision: Desayunar en el comedor, etiqueta: Desayuno, cumple: [D4-desayuno] }
-  - { dia: 4, hora: manana, lugar: escuela_planta_baja, mision: Ir a la escuela, hoy hay educación física, etiqueta: Escuela, cumple: [D4-ef] }
-  - { dia: 4, hora: manana, lugar: escuela_planta_baja, mision: Salir al patio para la competencia de cuerda, etiqueta: Patio, cumple: [D4-competencia] }
+  - { dia: 3, hora: noche, lugar: casa, objeto: mesa, mision: Cenar en el comedor, etiqueta: Cena, cumple: [D3-cena, D3-cena-b] }
+  - { dia: 3, hora: noche, lugar: casa, objeto: cama, mision: Ir a tu cama para dormir, etiqueta: A dormir }
+  - { dia: 4, hora: manana, lugar: escuela_planta_baja, mision: "Ir a la escuela: hoy es el ensayo", etiqueta: Escuela, cumple: [D4-ensayo] }
   - { dia: 4, hora: manana, lugar: calle, mision: Salir de la escuela para regresar a casa, etiqueta: Salir a la calle }
-  - { dia: 4, hora: tarde, lugar: casa, mision: Regresar a casa, etiqueta: Casa, cumple: [D4-casa] }
-  - { dia: 4, hora: tarde, lugar: parque, mision: Ir al parque, etiqueta: Parque, cumple: [D4-parque] }
+  - { dia: 4, hora: tarde, lugar: parque, mision: Pasar por el parque, etiqueta: Parque, cumple: [D4-parque] }
+  - { dia: 4, hora: tarde, lugar: casa, mision: Regresar a casa, etiqueta: Casa }
+  - { dia: 4, hora: noche, lugar: casa, mision: Conseguir la firma del permiso, etiqueta: Permiso, cumple: [D4-firma-mama, D4-firma-papa] }
   - { dia: 4, hora: noche, lugar: casa, objeto: cama, mision: Ir a tu cama para dormir, etiqueta: A dormir }
-  - { dia: 5, hora: manana, lugar: escuela_planta_baja, mision: Ir a la escuela, hoy entregan los exámenes, etiqueta: Escuela, cumple: [D5-calif] }
-  - { dia: 5, hora: manana, lugar: escuela_planta_baja, objeto: pizarron, mision: Ver las exposiciones en el salón, etiqueta: Pizarrón, cumple: [D5-expo] }
+  - { dia: 5, hora: manana, lugar: escuela_planta_baja, mision: Ir a la escuela, etiqueta: Escuela, cumple: [D5-lucia] }
   - { dia: 5, hora: manana, lugar: calle, mision: Salir de la escuela para regresar a casa, etiqueta: Salir a la calle }
-  - { dia: 5, hora: tarde, lugar: casa, mision: Pedir que te firmen el examen, etiqueta: Casa, cumple: [D5-firma-mama, D5-firma-papa] }
-  - { dia: 5, hora: tarde, lugar: tiendita, objeto: mostrador, mision: Ir a la tiendita por lo de la cena, etiqueta: Tiendita, cumple: [D5-tienda] }
+  - { dia: 5, hora: tarde, lugar: tiendita, mision: Ir a la tiendita por lo de los molletes, etiqueta: Tiendita, cumple: [D5-tienda, D5-tienda-b, D5-tienda-c] }
   - { dia: 5, hora: tarde, lugar: casa, mision: Regresar a casa, etiqueta: Casa }
-  - { dia: 5, hora: noche, lugar: casa, objeto: cama, mision: Dormir en tu cama, etiqueta: A dormir }
-  - { dia: 6, hora: manana, lugar: escuela_planta_baja, mision: Ir a la escuela a entregar el proyecto, etiqueta: Escuela, cumple: [D6-proyecto] }
+  - { dia: 5, hora: noche, lugar: casa, objeto: cama, mision: Ir a tu cama para dormir, etiqueta: A dormir }
+  - { dia: 6, hora: manana, lugar: escuela_planta_baja, mision: "Ir a la escuela: hoy es la kermés", etiqueta: Escuela, cumple: [D6-abre] }
+  - { dia: 6, hora: manana, lugar: escuela_planta_baja, mision: Atender tu puesto en el patio, etiqueta: Puesto, cumple: [D6-cuerda, D6-retratos, D6-tesoro] }
+  - { dia: 6, hora: manana, lugar: escuela_planta_baja, objeto: asta, mision: Foto de grupo junto a la bandera, etiqueta: Foto, cumple: [D6-foto] }
   - { dia: 6, hora: manana, lugar: calle, mision: Salir de la escuela para regresar a casa, etiqueta: Salir a la calle }
-  - { dia: 6, hora: tarde, lugar: parque, mision: Ir al parque, etiqueta: Parque, cumple: [D6-parque] }
   - { dia: 6, hora: tarde, lugar: casa, mision: Regresar a casa, etiqueta: Casa }
-  - { dia: 6, hora: noche, lugar: casa, objeto: mesa, mision: Cenar en el comedor, etiqueta: Cena, cumple: [D6-cena] }
-  - { dia: 6, hora: noche, lugar: casa, objeto: cama, mision: Dormir en tu cama para terminar la historia, etiqueta: A dormir }
+  - { dia: 6, hora: noche, lugar: casa, objeto: cama, mision: Ir a tu cama para terminar la semana, etiqueta: A dormir }
   # Días libres: solo la rutina, sin historia (docs/diseno.md).
   - { libre: true, hora: manana, lugar: escuela_planta_baja, mision: Ir a la escuela, etiqueta: Escuela, cumple: [L-recreo] }
   - { libre: true, hora: manana, lugar: calle, mision: Salir de la escuela para regresar a casa, etiqueta: Salir a la calle }

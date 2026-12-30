@@ -2,7 +2,10 @@
 // behind, and the objective that guides the child next. The rules themselves are in progreso.ts.
 import contenido, { type Escena, type Hito } from "virtual:contenido";
 import { estado, cambiarEstado } from "./guardado";
+import type { Apariencia } from "../personaje/apariencia";
 import { cerrarEscena, claveEscena, escenaPendiente, escenasDisponibles, esperaTras, hitoActual, pasoDeEscena, pendienteAbierta } from "./progreso";
+
+const ROJOS = 2; // the red among the colors of the shoes (public/assets/manifiesto.yaml, tenis)
 
 // The name the saved game keeps a scene under: a free-day scene, once per day (progreso.ts).
 const clave = (id: string) => claveEscena(contenido.escenas.find((x) => x.id === id) ?? { id }, estado().dia);
@@ -56,6 +59,12 @@ export const conGenero = (texto: string) => texto.replace(/\{o\}/g, estado().apa
 export const marcar = (marca: string) => {
   const h = estado().historia;
   if (!h.marcas.includes(marca)) cambiarEstado({ historia: { ...h, marcas: [...h.marcas, marca] } }, true);
+};
+
+// The character as the world shows it: the shoes stay red with jamaica until they are washed. What the child chose is kept.
+export const aparienciaEnHistoria = (): Apariencia => {
+  const { apariencia: a, historia: { marcas } } = estado();
+  return marcas.includes("tenis_rojos") && !marcas.includes("tenis_limpios") ? { ...a, colores: { ...a.colores, tenis: ROJOS } } : a;
 };
 
 // A scene stops: finished or skipped ones never come back, a paused one keeps the line it stopped at (progreso.ts).

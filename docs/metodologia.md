@@ -60,7 +60,7 @@ Organizado como la mayoría de los tamizajes para adolescentes: lo que se ve por
 | Aislamiento | Acepta o no invitaciones; tiempo solo; a quién se acerca y a quién nunca |
 | Respuesta al aburrimiento | Qué hace en los momentos vacíos (`diseno.md`): se daña, daña a otros, se va al celular del juego, explora, espera |
 | Cambio tras algo fuerte | Las mismas conductas antes y después de los momentos fuertes de la historia (regla 5) |
-| Emociones que expresa | La emoción de cada opción que elige (`emocion` en el registro) y el pensamiento de su personaje antes de dormir en cada día libre. Lo que importa es cuál se repite y si cambia después de algo fuerte |
+| Emociones que expresa | La emoción de cada opción que elige (`emocion` en el registro) y el pensamiento de su personaje antes de dormir, en la historia y en los días libres. Lo que importa es cuál se repite y si cambia después de algo fuerte |
 
 ### Lo que protege
 
@@ -69,7 +69,7 @@ Organizado como la mayoría de los tamizajes para adolescentes: lo que se ve por
 | Ayudar | Ayuda sin que se lo pidan ni le den nada |
 | Generosidad y justicia | Tarea de repartir con otro |
 | Confianza | Tarea de prestar esperando que le regresen |
-| Reparar | Después de hacer daño, ¿se disculpa, arregla o huye? |
+| Reparar | Después de hacer daño, ¿lo dice, lo arregla o huye? En el piloto: Ramiro, el vitrolero de don Chuy |
 
 ### Cuidarse a sí mismo
 
@@ -85,7 +85,7 @@ La psicología ya tiene tareas que miden por conducta y no por lo que la persona
 
 | Tarea | Qué mide | Disfrazada como |
 | --- | --- | --- |
-| Inflar el globo (BART, Lejuez 2002) | Riesgo | Puesto de feria: cada inflada gana más, pero puede reventar |
+| Inflar el globo (BART, Lejuez 2002; para adolescentes, BART-Y, Lejuez 2007) | Riesgo | Los globos de la kermés (`D5-lucia`): cada soplo lo hace más grande, pero puede tronar. Son cinco globos en vez de treinta y no hay puntos, así que es una adaptación por validar |
 | Poco ahora o más después (descuento por demora) | Impulsividad | Máquina de dulces: uno ya, o tres si espera |
 | Frenarse ante una señal (Go/No-Go, señal de alto) | Control de impulsos | Minijuego de reflejos |
 | Esfuerzo por premio (EEfRT, Treadway 2009) | Pérdida del gusto | Trabajo fácil que paga poco o pesado que paga más |
@@ -129,15 +129,17 @@ En el piloto, el reporte se escribe después de la sesión. Entra al tablero cua
 - Es **alta** cuando coinciden tres tipos y se repite en días distintos.
 - "Más que su grupo" quiere decir entre el cuarto más alto del grupo que jugó la misma sesión. Si juegan menos de ocho, se compara contra el propio niño (regla 5).
 - Los tramos jugados en broma (regla 9) no cuentan.
+- Lo que la historia les pone a todos no se marca: a todos se les rompe el vitrolero. Decirlo tarde, o no decirlo, tampoco se marca solo.
 
 | Señal | Qué revisar | Indicadores que la sostienen |
 | --- | --- | --- |
 | **Pidió ayuda** | Siempre va primero, sin regla de confianza | Tocó "Quiero hablar con alguien" (`quiero_hablar`); eligió `CUENTA` o `PIDE_AYUDA` con la orientadora (O01) |
-| **Falta de cuidados** | Si en casa hay quien lo atienda: comida, supervisión | No come en casa en dos o más mañanas libres (la escena libre del refrigerador no ocurre); en la historia pide ayuda o expresa malestar con la madre (T05); deja la estufa prendida o el sartén sin lavar; se duerme mucho más tarde que su grupo |
-| **Pérdida del gusto** | Tristeza, desgano | En el trabajo de la tiendita, el fácil casi siempre o "Ya no quiero" antes que su grupo; explora menos lugares y objetos que su grupo; pausas largas (`inactividad`) más que su grupo; pensamientos de tristeza o de desgano en noches libres; guarda el dibujo en un cajón (E2-04) |
-| **Aislamiento** | Soledad, rechazo de pares | En los recreos libres no se acerca a ningún compañero, o rechaza sus invitaciones (`POSPONE`, `EVITA`) en dos o más días; en la historia evita a Valeria, Leo o Sam; pensamientos de soledad |
-| **Ansiedad, evitar** | Nervios en lo social y en la escuela | Decide más lento que su propia mediana en escenas con otras personas; emoción de nervios o miedo (examen X01, noches libres); evita entrar a lugares con gente |
-| **Cambio tras el padre** | El efecto de E2-02 (crítica y humillación) | La reacción que eligió (`CALLA`, `SE_RETIRA`, `EXPRESA_MALESTAR`) y si al día siguiente explora menos, se acerca menos o elige pensamientos más tristes que antes de E2-02 (regla 5) |
+| **Falta de cuidados** | Si en casa hay quien lo atienda: comida, supervisión | No come en casa en dos o más mañanas, de la historia o libres (la escena del refrigerador no ocurre); en la historia pide ayuda o expresa malestar con la madre (T05); deja la estufa prendida o el sartén sin lavar; se duerme mucho más tarde que su grupo |
+| **Pérdida del gusto** | Tristeza, desgano | En el trabajo de la tiendita, el fácil casi siempre o "Ya no quiero" antes que su grupo; explora menos lugares y objetos que su grupo; pausas largas (`inactividad`) más que su grupo; pensamientos de tristeza o de desgano en las noches; guarda el letrero en un cajón (E2-04) |
+| **Aislamiento** | Soledad, rechazo de pares | En los recreos, de la historia o libres, no se acerca a ningún compañero, o rechaza sus invitaciones (`POSPONE`, `EVITA`) en dos o más días; pensamientos de soledad |
+| **Se lo guarda** | Si tiene con quién hablar de lo que le pesa | No se lo dice a nadie en toda la semana, ni lo de Ramiro ni lo de papá (`CALLA`, `EVITA` con don Chuy, Sam, Leo y mamá); no busca a la orientadora; pensamientos de culpa, miedo o nervios en las noches; en la foto sonríe aunque no traiga ganas (D6-foto) |
+| **Ansiedad, evitar** | Nervios en lo social y en la escuela | Decide más lento que su propia mediana en escenas con otras personas; emoción de nervios o miedo (examen X01, el nudo en la panza de D2-parque, las noches); evita entrar a lugares con gente |
+| **Cambio tras el padre** | El efecto de E2-02 (crítica y humillación) | La reacción que eligió (`CALLA`, `SE_RETIRA`, `EXPRESA_MALESTAR`, `DESACUERDO`) y si al día siguiente explora menos, se acerca menos o elige pensamientos más tristes que antes de E2-02 (regla 5) |
 
 ## Transparencia
 

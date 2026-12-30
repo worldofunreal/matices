@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import contenido from "virtual:contenido";
-import { Personaje, Cabeza, Hoja } from "../lienzo/Personaje";
-import { precargar, idsDe, queEs, colorMedio, cuantos, rampaDe, CUADRO, TINTES, esFinal } from "../lienzo/arte";
+import { Personaje, Cabeza, Mueble } from "../lienzo/Personaje";
+import { queEs, colorMedio, cuantos, rampaDe, CUADRO, TINTES, esFinal } from "../lienzo/arte";
 import { cargarMapa, type Punto } from "../mundo/mapa";
 import type { Rampa } from "../../herramientas/arte.ts";
 import { Bocina } from "../ui/Bocina";
@@ -26,7 +26,7 @@ const PESTANAS = [
 ] as const;
 type Pestana = (typeof PESTANAS)[number]["id"];
 
-// Whole-number scale that fits the character in its box (pixel art stays sharp).
+// Whole-number scale that fits the character in its box.
 function useEscala(caja: React.RefObject<HTMLElement | null>) {
   const [escala, setEscala] = useState(4);
   useLayoutEffect(() => {
@@ -53,7 +53,7 @@ export function Portada({ alContinuar, alEspejo }: { alContinuar: () => void; al
       <div className="escenario" ref={escenario} style={FONDO_PORTADA}>
         <div className="foco" />
         <div className="tarima">
-          <Personaje a={apariencia} escala={escala} />
+          <Personaje a={apariencia} escala={escala} desfila />
         </div>
         <div className="nombre-escenario">{nombre}</div>
       </div>
@@ -76,7 +76,6 @@ export function Creacion({ modo, alTerminar }: { modo: "inicio" | "espejo"; alTe
   const [a, setA] = useState<Apariencia>(() => structuredClone(estado().apariencia));
   const [nombre, setNombre] = useState(estado().nombre);
   const [pestana, setPestana] = useState<Pestana>("cuerpo");
-  const [listo, setListo] = useState(false);
   const [vacila, setVacila] = useState(false);
   const [muebles, setMuebles] = useState(estado().muebles);
   const [piezasCuarto, setPiezasCuarto] = useState<Punto[]>([]);
@@ -89,7 +88,6 @@ export function Creacion({ modo, alTerminar }: { modo: "inicio" | "espejo"; alTe
   const escala = useEscala(escenario);
 
   useEffect(() => {
-    void precargar(idsDe("personaje/")).then(() => setListo(true));
     // The same furniture the room draws for this game, each with its own variant of the art.
     if (modo === "espejo") void cargarMapa("casa", estado().semilla).then((m) => setPiezasCuarto(m.puntos.filter((p) => p.mueble)));
   }, []);
@@ -166,11 +164,9 @@ export function Creacion({ modo, alTerminar }: { modo: "inicio" | "espejo"; alTe
             <span key={i} />
           ))}
         </div>
-        {listo && (
-          <div className="tarima">
-            <Personaje a={a} escala={escala} camina />
-          </div>
-        )}
+        <div className="tarima">
+          <Personaje a={a} escala={escala} desfila />
+        </div>
         {nombre && <div className="nombre-escenario">{nombre}</div>}
       </div>
 
@@ -190,7 +186,7 @@ export function Creacion({ modo, alTerminar }: { modo: "inicio" | "espejo"; alTe
         </header>
 
         <div className={`opciones ${pestana}`} key={pestana}>
-          {listo && pestana === "cuerpo" &&
+          {pestana === "cuerpo" &&
             (["nina", "nino"] as const).map((c) => (
               <button key={c} className="opcion" aria-pressed={a.cuerpo === c} aria-label={T.cuerpo[c]} onClick={() => a.cuerpo !== c && cambiar({ cuerpo: c, ...LOOK[c] })}>
                 <Personaje a={a.cuerpo === c ? a : { ...a, cuerpo: c, ...LOOK[c] }} escala={2} />
@@ -201,7 +197,7 @@ export function Creacion({ modo, alTerminar }: { modo: "inicio" | "espejo"; alTe
           {pestana === "piel" &&
             ordenPiel.map((i) => <button key={i} className="muestra" aria-pressed={color("piel") === i} aria-label={`Tono ${i + 1}`} style={{ background: colorMedio("piel", i) }} onClick={() => ponerColor("piel", i)} />)}
 
-          {listo && pestana === "cabello" && (
+          {pestana === "cabello" && (
             <>
               {filaColores("cabello")}
               {CABELLOS.map((c) => (
@@ -212,7 +208,7 @@ export function Creacion({ modo, alTerminar }: { modo: "inicio" | "espejo"; alTe
             </>
           )}
 
-          {listo && pestana === "ropa" &&
+          {pestana === "ropa" &&
             (["uniforme_pantalon", "uniforme_falda", "casa"] as const).map((r) => {
               const cambio: Partial<Apariencia> = r === "casa" ? { ropa: "casa" } : { ropa: "uniforme", abajo: r === "uniforme_falda" ? "falda" : "pantalon" };
               const elegida = r === "casa" ? a.ropa === "casa" : a.ropa === "uniforme" && a.abajo === cambio.abajo;
@@ -222,9 +218,9 @@ export function Creacion({ modo, alTerminar }: { modo: "inicio" | "espejo"; alTe
                 </button>
               );
             })}
-          {listo && pestana === "ropa" && ropaPuesta.map((id) => filaColores(rampaDe(id)!, T.color_de[id.split("/")[1]!]))}
+          {pestana === "ropa" && ropaPuesta.map((id) => filaColores(rampaDe(id)!, T.color_de[id.split("/")[1]!]))}
 
-          {listo && pestana === "extras" && (
+          {pestana === "extras" && (
             <>
               {EXTRAS.map((e) => {
                 const tiene = a.extras.includes(e);
@@ -243,7 +239,7 @@ export function Creacion({ modo, alTerminar }: { modo: "inicio" | "espejo"; alTe
               const elegido = muebles[m.nombre] ?? 0;
               return (
                 <div key={m.nombre} className="fila-mueble">
-                  <Hoja id={m.arte} tinte={TINTES[elegido]} escala={2} />
+                  <Mueble id={m.arte} tinte={TINTES[elegido]} tam={112} />
                   <div className="fila-colores">
                     <span className="nombre-fila">{T.muebles[m.nombre]}</span>
                     {TINTES.map((t, i) => (

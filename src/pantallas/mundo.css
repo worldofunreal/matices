@@ -14,6 +14,12 @@
   touch-action: none;
 }
 
+.mundo-lienzo canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 /* Covers the world while the child moves from one place to another. */
 .velo-mundo {
   position: absolute;
@@ -194,7 +200,22 @@
   }
 }
 
-/* Beside the edge arrow it is placed in device pixels, already toward the middle of the screen. */
+/* The edge arrow turns around its own middle, where the motor puts it; its text goes beside it, toward the middle of the screen. */
+.flecha-guia {
+  position: absolute;
+  left: -22px;
+  top: -22px;
+  z-index: 7;
+  width: 44px;
+  height: 44px;
+  pointer-events: none;
+  fill: #f2c14e;
+  stroke: #1d1a24;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.flecha-guia[hidden],
 .flecha-texto[hidden] {
   display: none;
 }

@@ -1,6 +1,6 @@
 # Conecta Challenge 2026
 
-Nombre por definir. Un RPG narrativo 2D de vida diaria para adolescentes de secundaria en Jalisco. Mientras juegan la historia y exploran, se mide cómo se comportan con métodos que no se pueden fingir, para que los especialistas de Salud y Educación vean lo que su tamizaje no alcanza a ver.
+Nombre por definir. Un RPG narrativo 3D de vida diaria para adolescentes de secundaria en Jalisco. Mientras juegan la historia y exploran, se mide cómo se comportan con métodos que no se pueden fingir, para que los especialistas de Salud y Educación vean lo que su tamizaje no alcanza a ver.
 
 **Estado: marco teórico.** Nada está validado; todo es hipótesis hasta probarlo (`docs/validacion.md`). Estos documentos son la única fuente de verdad del proyecto.
 

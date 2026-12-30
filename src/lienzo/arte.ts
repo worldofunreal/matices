@@ -81,27 +81,12 @@ export async function pieza(id: string, colores: Colores = {}): Promise<HTMLCanv
 // The same piece if it is already built, read without waiting (the drawing loop uses this).
 export const piezaYa = (id: string, colores: Colores = {}) => listos.get(clave(id, colores));
 
-// How tall the drawing of a built piece is, from its bottom edge to its first painted row (speech goes over the head).
-const altos = new Map<string, number>();
-export function altoVisible(id: string): number {
-  const hecho = altos.get(id);
-  if (hecho !== undefined) return hecho;
-  const c = [...listos].find(([k]) => k === id || k.startsWith(`${id}~`))?.[1];
-  if (!c) return 0;
-  const px = c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data;
-  let fila = 0;
-  while (fila < c.height && !px.subarray(fila * c.width * 4, (fila + 1) * c.width * 4).some((v, i) => i % 4 === 3 && v > 0)) fila++;
-  altos.set(id, c.height - fila);
-  return c.height - fila;
-}
-
 // Warms the cache so a screen draws at once when it opens.
 export const precargar = (ids: string[]) => Promise.all(ids.map(imagen));
 
-export const idsDe = (prefijo: string) => arte.piezas.filter((p) => p.id.startsWith(prefijo)).map((p) => p.id);
 export const queEs = (id: string) => piezas.get(id)?.que ?? id;
-export const medidaDe = (id: string) => piezas.get(id)!.medida;
 // The ramp a piece of clothing or an extra is recolored with (skin and hair aside).
 export const rampaDe = (id: string) => piezas.get(id)?.colores.find((r) => r !== "piel" && r !== "cabello");
 export const colorMedio = (rampa: Rampa, i: number) => arte.colores[rampa].variantes[i][1];
+export const colorClaro = (rampa: Rampa, i: number) => arte.colores[rampa].variantes[i][0];
 export const cuantos = (rampa: Rampa) => arte.colores[rampa].variantes.length;

@@ -1,5 +1,5 @@
 /* Matices · interface style. Calm, warm and readable for kids 8-12.
-   Pixel art lives only on canvases (world, characters); everything else is crisp HTML. */
+   The world and the characters are 3D on canvases (src/tres); everything else is crisp HTML. */
 
 @import "@fontsource-variable/nunito";
 

@@ -1,11 +1,11 @@
 // The minigames of the story (contenido/escenas.yaml, `minijuego: <nombre>`). Each one covers the world and
 // ends with alTerminar; the scene goes on from there. Every minigame is simple and has no wrong answer.
-import { useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
+import { useEffect, useRef, useState, type PointerEvent, type ReactElement, type ReactNode } from "react";
 import { Dibujo } from "./Dibujo";
 import { Imagen, Personaje } from "../lienzo/Personaje";
 import { esFinal } from "../lienzo/arte";
 import { Icono } from "../ui/iconos";
-import { sonarSalto } from "../ui/sonido";
+import { sonarGolpe2, sonarImpactoCaida, sonarPatadaRemate, sonarSalto, sonarToque } from "../ui/sonido";
 import { cambiarEstado, estado } from "../datos/guardado";
 import { azar } from "../datos/azar";
 import { semilla } from "../datos/eventos";
@@ -37,6 +37,15 @@ const ICONOS_ITEMS: Record<string, string> = {
   Lápiz: "✏️",
   Cuerda: "🪢",
   Gis: "🖍️",
+  Vidrio: "🫙",
+  Popote: "🥤",
+  "Huella roja": "👣",
+  Envoltura: "🍬",
+  Boleto: "🎫",
+  "Hoja seca": "🍂",
+  Moneda: "🪙",
+  Recibo: "🧾",
+  Separador: "🔖",
 };
 
 // The picture of a thing in a minigame: its art (manifiesto.yaml, juegos) once it arrives, its emoji until then.
@@ -95,7 +104,7 @@ function Buscar({ titulo, items, alTerminar, alProgreso }: Alto & { titulo: stri
               className={`boton juego-celda${tocada ? " tocada" : ""}${acertada ? " acertada" : ""}`}
               onClick={() => tocar(i)}
             >
-              <Cosa nombre={x.nombre} emoji={ICONOS_ITEMS[x.nombre] ?? "📦"} />
+              <Cosa nombre={x.nombre} emoji={ICONOS_ITEMS[x.nombre] ?? "📄"} />
               <span className="juego-texto">{x.nombre}</span>
             </button>
           );
@@ -124,10 +133,16 @@ function generarRefri(sem: string) {
   return r.barajar(base);
 }
 
-function generarPistas(sem: string) {
-  const r = azar(`${sem}:pistas`);
-  const lista = ["Libreta", "Pelota", "Hoja", "Mochila", "Lápiz", "Cuerda", "Gis"];
-  return r.barajar(lista.map((nombre) => ({ nombre, buscado: ["Libreta", "Hoja", "Lápiz"].includes(nombre) })));
+// The other searches of the story: what is asked for, what is looked for and what is only there. Scenes name what was found.
+const BUSQUEDAS = {
+  pistas: { titulo: "Busca las pistas", busca: ["Libreta", "Hoja", "Lápiz"], estorba: ["Pelota", "Mochila", "Cuerda", "Gis"] },
+  evidencia: { titulo: "Separa las 3 pruebas de la basura", busca: ["Vidrio", "Popote", "Huella roja"], estorba: ["Envoltura", "Boleto", "Hoja seca", "Moneda"] },
+  hojas: { titulo: "Busca las páginas 21, 22 y 23", busca: ["Página 21", "Página 22", "Página 23"], estorba: ["Página 12", "Página 32", "Página 33", "Página 13", "Recibo", "Separador"] },
+};
+function Busqueda({ cual, ...alto }: Alto & { cual: keyof typeof BUSQUEDAS }) {
+  const { titulo, busca, estorba } = BUSQUEDAS[cual];
+  const [items] = useState(() => azar(`${semilla()}:${estado().dia}:${cual}`).barajar([...busca.map((nombre) => ({ nombre, buscado: true })), ...estorba.map((nombre) => ({ nombre }))]));
+  return <Buscar titulo={titulo} items={items} {...alto} />;
 }
 
 // Hold the button to heat the stove: the bar fills while it is held.
@@ -224,9 +239,13 @@ function Cuerda({ alTerminar, alProgreso }: Alto) {
   const demostrando = ronda < DEMOSTRACIONES;
   const turno = ronda - DEMOSTRACIONES + 1;
   const figura = useRef<HTMLDivElement>(null);
-  // The child's own character, with the sound and the icon of the jump in the world.
+  const vuelo = useRef<Animation>(undefined);
+  const [enAire, setEnAire] = useState(false);
+  // The child's own character, with the pose, the sound and the icon of the jump in the world.
   const animarSalto = () => {
-    figura.current?.animate([{ transform: "none" }, { transform: "translateY(-40px)" }, { transform: "none" }], { duration: 360, easing: "ease-out" });
+    vuelo.current?.cancel();
+    vuelo.current = figura.current?.animate([{ transform: "none" }, { transform: "translateY(-40px)" }, { transform: "none" }], { duration: 360, easing: "ease-out" });
+    if (vuelo.current) (vuelo.current.onfinish = () => setEnAire(false)), setEnAire(true);
     sonarSalto();
   };
   useEffect(() => alProgreso(demostrando ? { etapa: "demostracion" } : { etapa: ventana ? "oportunidad" : "espera", ronda: turno, aciertos, intentos, fallos }), [alProgreso, demostrando, ventana, turno, aciertos, intentos, fallos]);
@@ -283,7 +302,7 @@ function Cuerda({ alTerminar, alProgreso }: Alto) {
         {/* keyed by turn: the rope reaches the feet in the middle of the moment to jump */}
         <span key={`${ronda}-${aciertos}`} className="cuerda-arco" />
         <div ref={figura}>
-          <Personaje a={estado().apariencia} escala={2} />
+          <Personaje a={estado().apariencia} escala={2} gesto={enAire ? "salto" : undefined} />
         </div>
       </div>
       <p className="juego-cuenta">{aciertos} de 5</p>
@@ -295,12 +314,265 @@ function Cuerda({ alTerminar, alProgreso }: Alto) {
   );
 }
 
-// Keep a drawing: Mi libro gets the page, as on the sheet of its own.
-function Dibujar({ alTerminar, alProgreso }: Alto) {
+// Hold to load the kick, let go to shoot. The bar swings up and down while it is held, so nobody can fail: every kick goes
+// somewhere and counts. `balonazo` is the kick of the story: one, and it always flies off.
+const BARRIDO = 700; // ms from empty to full
+const fuerzaDe = (ms: number) => Math.round(100 * (1 - Math.abs(1 - ((ms / BARRIDO) % 2))));
+const LLEGA = [
+  { hasta: 40, dice: "Rodó tantito.", y: -46, tam: 0.85 },
+  { hasta: 85, dice: "¡Gol!", y: -104, tam: 0.55 },
+  { hasta: 100, dice: "Ese ya va para la Luna.", y: -230, tam: 0.3 },
+];
+function Tiro({ tiros, alTerminar, alProgreso }: Alto & { tiros: number }) {
+  const [fuerzas, setFuerzas] = useState<number[]>([]);
+  const [cargando, setCargando] = useState(false);
+  const [vuela, setVuela] = useState(false);
+  const [patea, setPatea] = useState(false);
+  const desde = useRef(0);
+  const barra = useRef<HTMLSpanElement>(null);
+  const balon = useRef<HTMLSpanElement>(null);
+  const hechos = fuerzas.length;
+  const terminado = hechos === tiros;
+  useEffect(() => alProgreso({ etapa: "inicio", tiros: [], total: tiros }), [alProgreso, tiros]);
+  useEffect(() => {
+    if (!cargando) return;
+    let cuadro = requestAnimationFrame(function pintar(t) {
+      if (barra.current) barra.current.style.width = `${fuerzaDe(Math.max(0, t - desde.current))}%`;
+      cuadro = requestAnimationFrame(pintar);
+    });
+    return () => cancelAnimationFrame(cuadro);
+  }, [cargando]);
+  const cargar = () => {
+    if (cargando || vuela || terminado) return;
+    desde.current = performance.now();
+    setCargando(true);
+  };
+  const soltar = () => {
+    if (!cargando) return;
+    const fuerza = fuerzaDe(performance.now() - desde.current);
+    const nuevas = [...fuerzas, fuerza];
+    setCargando(false);
+    setVuela(true);
+    setPatea(true);
+    setTimeout(() => setPatea(false), 350);
+    if (barra.current) barra.current.style.width = `${fuerza}%`;
+    sonarPatadaRemate();
+    const { y, tam } = LLEGA.find((l) => fuerza <= l.hasta)!;
+    const x = tiros === 1 ? 190 : 0;
+    const vuelo = balon.current!.animate(
+      [{ transform: "none" }, { transform: `translate(${x}px, ${tiros === 1 ? -230 : y}px) scale(${tiros === 1 ? 0.3 : tam}) rotate(540deg)` }],
+      { duration: 620, easing: "cubic-bezier(.2,.7,.4,1)", fill: "forwards" },
+    );
+    setTimeout(() => {
+      sonarImpactoCaida();
+      setFuerzas(nuevas);
+      alProgreso({ etapa: nuevas.length === tiros ? "completado" : "tiro", tiros: nuevas, intentos: nuevas.length, total: tiros });
+      if (nuevas.length === tiros) return void setTimeout(() => alTerminar(), 900);
+      setTimeout(() => {
+        vuelo.cancel();
+        setVuela(false);
+      }, 700);
+    }, 620);
+  };
+  // Space loads and shoots as the button does.
+  useEffect(() => {
+    const tecla = (e: KeyboardEvent) => {
+      if (e.code !== "Space") return;
+      e.preventDefault();
+      if (e.type === "keyup") soltar();
+      else if (!e.repeat) cargar();
+    };
+    addEventListener("keydown", tecla);
+    addEventListener("keyup", tecla);
+    return () => {
+      removeEventListener("keydown", tecla);
+      removeEventListener("keyup", tecla);
+    };
+  });
+  return (
+    <div className={`juego${terminado ? " exito" : ""}`}>
+      <Instruccion titulo={tiros === 1 ? "Tiro libre" : `Tiro ${Math.min(hechos + 1, tiros)} de ${tiros}`}>
+        <p className="juego-pregunta">Mantén presionado y suelta para tirar.</p>
+      </Instruccion>
+      <div className="tiro-escenario" aria-hidden="true">
+        {tiros > 1 && <span className="tiro-porteria">🥅</span>}
+        <span ref={balon} className="tiro-balon">⚽</span>
+        <Personaje a={estado().apariencia} escala={2} direccion="arriba" gesto={patea ? "patada" : undefined} />
+      </div>
+      <div className="juego-barra">
+        <span ref={barra} style={{ width: 0 }} />
+      </div>
+      <p className="juego-cuenta" role="status">{tiros === 1 ? (terminado ? "¡CRASH!" : " ") : hechos ? LLEGA.find((l) => fuerzas[hechos - 1] <= l.hasta)!.dice : " "}</p>
+      <button
+        className={`boton principal juego-mantener${cargando ? " caliente" : ""}`}
+        title="Tirar (Espacio)"
+        aria-disabled={vuela || terminado}
+        onPointerDown={(e) => {
+          e.currentTarget.setPointerCapture(e.pointerId); // letting go outside the button shoots too
+          cargar();
+        }}
+        onPointerUp={soltar}
+        onPointerCancel={soltar}
+      >
+        {cargando ? "¡Suelta!" : "Mantén presionado"}
+      </button>
+    </div>
+  );
+}
+
+// Blow up balloons (BART, Lejuez 2002; docs/metodologia.md): each puff makes one bigger and may pop it, and the child ties
+// it whenever they want. Nothing is won or lost on screen; how far they go each time is the data.
+const GLOBOS = 5;
+const TRUENAN = [3, 12]; // the puff that pops each one is any of these, so the first two never do
+function Globos({ alTerminar, alProgreso }: Alto) {
+  const [topes] = useState(() => {
+    const r = azar(`${semilla()}:${estado().dia}:globos`);
+    return Array.from({ length: GLOBOS }, () => TRUENAN[0] + Math.floor(r.frac() * (TRUENAN[1] - TRUENAN[0] + 1)));
+  });
+  const [hechos, setHechos] = useState<{ soplos: number; trono: boolean }[]>([]);
+  const [soplos, setSoplos] = useState(0);
+  const [pum, setPum] = useState(false);
+  const terminado = hechos.length === GLOBOS;
+  useEffect(() => alProgreso({ etapa: "inicio", globos: [], total: GLOBOS }), [alProgreso]);
+  const cerrar = (trono: boolean, cuantos: number) => {
+    const nuevos = [...hechos, { soplos: cuantos, trono }];
+    setHechos(nuevos);
+    setSoplos(0);
+    alProgreso({ etapa: nuevos.length === GLOBOS ? "completado" : trono ? "trono" : "amarrado", globos: nuevos, amarrados: nuevos.filter((g) => !g.trono).length, tronados: nuevos.filter((g) => g.trono).length, soplos: nuevos.reduce((a, g) => a + g.soplos, 0), total: GLOBOS });
+    if (nuevos.length === GLOBOS) setTimeout(() => alTerminar(), 900);
+  };
+  const soplar = () => {
+    if (pum || terminado) return;
+    const van = soplos + 1;
+    if (van < topes[hechos.length]) return setSoplos(van), sonarToque();
+    sonarGolpe2();
+    setPum(true);
+    setTimeout(() => {
+      setPum(false);
+      cerrar(true, van);
+    }, 700);
+  };
+  const amarrar = () => !pum && !terminado && soplos > 0 && cerrar(false, soplos);
+  // Space puffs and Enter ties, as the two buttons do.
+  useEffect(() => {
+    const tecla = (e: KeyboardEvent) => {
+      if ((e.code !== "Space" && e.code !== "Enter") || e.repeat) return;
+      e.preventDefault();
+      e.code === "Space" ? soplar() : amarrar();
+    };
+    addEventListener("keydown", tecla);
+    return () => removeEventListener("keydown", tecla);
+  });
+  return (
+    <div className={`juego${terminado ? " exito" : ""}`}>
+      <Instruccion titulo={terminado ? "¡Listo! ✨" : `Globo ${hechos.length + 1} de ${GLOBOS}`}>
+        <p className="juego-pregunta">Sopla y amárralo cuando quieras. Si te pasas, truena.</p>
+      </Instruccion>
+      <div className="globos" aria-hidden="true">
+        {!terminado && <span className="globo-actual" style={{ transform: `scale(${pum ? 1.7 : 0.4 + soplos * 0.1})` }}>{pum ? "💥" : "🎈"}</span>}
+      </div>
+      <p className="globos-fila" role="status" aria-label={`${hechos.filter((g) => !g.trono).length} globos amarrados`}>
+        {hechos.map((g, i) => (
+          <span key={i} style={{ fontSize: g.trono ? 16 : 16 + g.soplos * 3 }}>{g.trono ? "💨" : "🎈"}</span>
+        ))}
+      </p>
+      <div className="globos-botones">
+        <button className="boton principal juego-mantener" title="Soplar (Espacio)" aria-disabled={pum || terminado} onClick={soplar}>
+          {pum ? "¡PUM!" : "Soplar"}
+        </button>
+        <button className="boton juego-mantener" title="Amarrar (Enter)" disabled={!soplos || pum || terminado} onClick={amarrar}>
+          Amarrar
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// Scrub the dirt off a thing: each stain fades under the finger or the mouse as it rubs over it. Space or Enter rubs too.
+const MANCHAS = [[24, 34], [60, 24], [44, 56], [76, 60], [26, 76]]; // where each one is, in % of the thing
+const ROCE = 300; // pixels of rubbing that clean one
+const ALCANCE = 0.24; // how far from its middle a rub still counts, in parts of the thing
+const TALLADOS = {
+  lavar_tenis: { titulo: "Talla los tenis", emoji: "👟", mancha: "#b3123f" },
+  lavar_sarten: { titulo: "Talla el sartén", emoji: "🍳", mancha: "#2b211c" },
+  lavar_trastes: { titulo: "Talla los trastes", emoji: "🍽️", mancha: "#8a5a2b" },
+};
+function Tallar({ que, alTerminar, alProgreso }: Alto & { que: keyof typeof TALLADOS }) {
+  const { titulo, emoji, mancha } = TALLADOS[que];
+  const [sucio, setSucio] = useState(MANCHAS.map(() => 1));
+  const ultimo = useRef<[number, number] | null>(null);
+  const roces = useRef(0);
+  const limpio = sucio.every((s) => s <= 0);
+  useEffect(() => {
+    alProgreso({ etapa: limpio ? "completado" : "tallando", limpias: sucio.filter((s) => s <= 0).length, total: MANCHAS.length, roces: roces.current });
+    if (!limpio) return;
+    const id = setTimeout(() => alTerminar(), 800);
+    return () => clearTimeout(id);
+  }, [sucio, limpio]);
+  const quitar = (cuanto: (i: number) => number) => setSucio((antes) => antes.map((s, i) => Math.max(0, s - cuanto(i))));
+  const mover = (e: PointerEvent<HTMLDivElement>) => {
+    if (!ultimo.current || limpio) return;
+    const caja = e.currentTarget.getBoundingClientRect();
+    const paso = Math.hypot(e.clientX - ultimo.current[0], e.clientY - ultimo.current[1]);
+    if (paso < 4) return;
+    ultimo.current = [e.clientX, e.clientY];
+    const [x, y] = [(e.clientX - caja.left) / caja.width, (e.clientY - caja.top) / caja.height];
+    quitar((i) => (Math.hypot(x - MANCHAS[i][0] / 100, y - MANCHAS[i][1] / 100) < ALCANCE ? paso / ROCE : 0));
+  };
+  const soltar = () => {
+    if (ultimo.current) roces.current++;
+    ultimo.current = null;
+  };
+  useEffect(() => {
+    const tecla = (e: KeyboardEvent) => {
+      if (e.code !== "Space" && e.code !== "Enter") return;
+      e.preventDefault();
+      if (e.repeat || limpio) return;
+      roces.current++;
+      sonarToque();
+      const cual = sucio.findIndex((s) => s > 0);
+      quitar((i) => (i === cual ? 0.5 : 0));
+    };
+    addEventListener("keydown", tecla);
+    return () => removeEventListener("keydown", tecla);
+  });
+  return (
+    <div className={`juego${limpio ? " exito" : ""}`}>
+      <Instruccion titulo={titulo}>
+        <p className="juego-pregunta">Pasa el dedo o el mouse de un lado a otro.</p>
+      </Instruccion>
+      <div
+        className="tallar"
+        onPointerDown={(e) => {
+          e.currentTarget.setPointerCapture(e.pointerId);
+          ultimo.current = [e.clientX, e.clientY];
+        }}
+        onPointerMove={mover}
+        onPointerUp={soltar}
+        onPointerCancel={soltar}
+      >
+        <span aria-hidden="true">{emoji}</span>
+        {MANCHAS.map(([x, y], i) => (
+          <i key={i} aria-hidden="true" style={{ left: `${x}%`, top: `${y}%`, background: mancha, opacity: sucio[i] * 0.85 }} />
+        ))}
+      </div>
+      <p className="juego-cuenta" role="status">{limpio ? "¡Listo! ✨" : `${sucio.filter((s) => s <= 0).length} de ${MANCHAS.length}`}</p>
+    </div>
+  );
+}
+
+// Keep a drawing: Mi libro gets the page, as on the sheet of its own. What each scene asks to draw:
+export const DIBUJOS: Record<string, string> = {
+  dibujo: "Dibuja lo que quieras.",
+  letrero: "Haz un letrero para la kermés.",
+  retrato: "Haz el retrato.",
+  ultima_pagina: "La última página es tuya. Dibuja lo que quieras.",
+};
+function Dibujar({ cual, alTerminar, alProgreso }: Alto & { cual: string }) {
   return (
     <Dibujo
-      origen="minijuego-dibujo"
-      consigna="Dibuja lo que quieras."
+      origen={`minijuego-${cual}`}
+      consigna={DIBUJOS[cual]}
       modoActividad
       alProgreso={alProgreso}
       alTerminar={(imagen) => {
@@ -312,12 +584,12 @@ function Dibujar({ alTerminar, alProgreso }: Alto) {
 }
 
 const BANCO_EXAMEN = [
-  { pregunta: "¿Cuánto es 7 + 5?", opciones: ["11", "12", "13"] },
-  { pregunta: "¿Qué día va después del martes?", opciones: ["Lunes", "Miércoles", "Jueves"] },
-  { pregunta: "¿Cuántas patas tiene un perro?", opciones: ["2", "6", "4"] },
-  { pregunta: "¿Qué número sigue? 2, 4, 6, __", opciones: ["7", "8", "9"] },
-  { pregunta: "¿Cuántos días tiene una semana?", opciones: ["5", "7", "10"] },
-  { pregunta: "¿Cuál objeto se usa para medir el tiempo?", opciones: ["Reloj", "Regla", "Báscula"] },
+  { pregunta: "Un vitrolero llena 30 vasos. ¿Cuántos llenan dos vitroleros y medio?", opciones: ["60", "75", "90"] },
+  { pregunta: "Hoy es martes. ¿Qué día será dentro de 10 días?", opciones: ["Jueves", "Viernes", "Sábado"] },
+  { pregunta: "¿Qué número sigue? 1, 1, 2, 3, 5, __", opciones: ["6", "7", "8"] },
+  { pregunta: "¿Cuánto es la mitad de la mitad de 100?", opciones: ["20", "25", "50"] },
+  { pregunta: "¿Qué planeta está más cerca del Sol?", opciones: ["Venus", "Marte", "Mercurio"] },
+  { pregunta: "¿Cuál es el plural de «lápiz»?", opciones: ["Lápizes", "Lápices", "Lápiz"] },
 ];
 
 function generarExamen(sem: string) {
@@ -371,9 +643,11 @@ const PRODUCTOS_TIENDA = [
 ];
 const PRESUPUESTO = 120;
 
+// Five of them; bread and beans are always there: they are what the molletes of the fair take.
 function generarTienda(sem: string) {
   const r = azar(`${sem}:tienda`);
-  return r.barajar(PRODUCTOS_TIENDA).slice(0, 5);
+  const fijo = (x: { nombre: string }) => x.nombre === "Pan" || x.nombre === "Frijoles";
+  return r.barajar([...PRODUCTOS_TIENDA.filter(fijo), ...r.barajar(PRODUCTOS_TIENDA.filter((x) => !fijo(x))).slice(0, 3)]);
 }
 
 // Buy from the list with $120. Going over is not allowed; the change is shown at the end.
@@ -483,8 +757,12 @@ export const JUEGOS: Record<string, (p: Alto) => ReactElement> = {
   estufa: (p) => <Estufa {...p} />,
   ropero: (p) => <Ropero {...p} />,
   cuerda: (p) => <Cuerda {...p} />,
-  dibujo: (p) => <Dibujar {...p} />,
-  pistas: (p) => <Buscar titulo="Busca las pistas en el patio" items={generarPistas(`${semilla()}:${estado().dia}`)} {...p} />,
+  ...Object.fromEntries(Object.keys(DIBUJOS).map((cual) => [cual, (p: Alto) => <Dibujar cual={cual} {...p} />])),
+  ...Object.fromEntries((Object.keys(BUSQUEDAS) as (keyof typeof BUSQUEDAS)[]).map((cual) => [cual, (p: Alto) => <Busqueda cual={cual} {...p} />])),
+  ...Object.fromEntries((Object.keys(TALLADOS) as (keyof typeof TALLADOS)[]).map((que) => [que, (p: Alto) => <Tallar que={que} {...p} />])),
+  globos: (p) => <Globos {...p} />,
+  balonazo: (p) => <Tiro tiros={1} {...p} />,
+  tiro: (p) => <Tiro tiros={3} {...p} />,
   examen: (p) => <Examen preguntas={generarExamen(`${semilla()}:${estado().dia}`)} {...p} />,
   tienda: (p) => <Tienda items={generarTienda(`${semilla()}:${estado().dia}`)} {...p} />,
 };

@@ -8,6 +8,7 @@ declare module "virtual:contenido" {
     de?: string;
     titulo?: string;
     texto?: string;
+    gesto?: import("./tres/gestos.ts").Gesto; // what they do as they say it, instead of just talking
     opciones?: [string, string, string | null, ...string[]][];
     marca?: string;
     minijuego?: string;
@@ -99,8 +100,10 @@ declare module "virtual:contenido" {
       noche: string;
       dormir: string;
       dia: string;
+      dias: string[]; // the title of each day of the story; the free days use `dia`
       fin: string;
       seguir_jugando: string;
+      sin_3d: string;
       ensena_salto: string;
       ensena_salto_teclado: string;
       saludos: Record<string, string[]>;

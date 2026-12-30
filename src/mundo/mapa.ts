@@ -1,7 +1,8 @@
 // A map from public/mapas, in Tiled's format: walls (muros), doors,
 // arrival points, objects and people. Positions are game pixels; a tile is TILE × TILE.
 import type { Hora } from "../datos/guardado";
-import { azar } from "../datos/azar";
+import { azar } from "../datos/azar.ts";
+import { DIAS } from "../datos/progreso.ts";
 
 export const TILE = 32;
 // Places where animals wander in by chance: each partida gets its own, from its seed.
@@ -61,6 +62,8 @@ export interface Mapa {
   inicio: { x: number; y: number };
   puntos: Punto[];
   puntosEstaticos?: Punto[];
+  zonas: Zona[]; // rooms and areas by name, for their floor
+  asentadas: number[]; // floor tiles taken by the base of a thing (asentar)
 }
 
 interface ObjetoTiled {
@@ -73,6 +76,8 @@ interface ObjetoTiled {
   properties?: { name: string; value: string }[];
 }
 
+// Things and people of some days only carry `dias`: the days of the story, and "libre" for the ones after it ("1,2,libre").
+const deEsteDia = (o: ObjetoTiled, dia: number) => propiedad(o, "dias")?.split(",").includes(dia > DIAS ? "libre" : String(dia)) ?? true;
 const propiedad = (o: ObjetoTiled, nombre: string) => o.properties?.find((p) => p.name === nombre)?.value;
 
 // Reads public/mapas/<lugar>.json. Read again on every visit, so the walls always start whole.
@@ -87,7 +92,8 @@ export async function cargarMapa(
 ): Promise<Mapa> {
   const json = await (await fetch(`mapas/${lugar}.json`)).json();
   const capa = (nombre: string) => json.layers.find((l: { name: string }) => l.name === nombre);
-  const objetos: ObjetoTiled[] = capa("objetos").objects;
+  const todos: ObjetoTiled[] = capa("objetos").objects;
+  const objetos = todos.filter((o) => deEsteDia(o, dia));
   const llegadas: Record<string, { x: number; y: number }> = {};
   for (const o of objetos) if (o.type === "llegada") llegadas[o.name] = { x: o.x, y: o.y };
   const inicio = objetos.find((o) => o.name === "inicio") ?? objetos.find((o) => o.type === "llegada")!;
@@ -117,8 +123,13 @@ export async function cargarMapa(
     inicio: { x: inicio.x, y: inicio.y },
     puntos: [...puntosEstaticos],
     puntosEstaticos,
+    zonas: ["cuartos", "zonas"].flatMap((c) => (capa(c)?.objects ?? []) as ObjetoTiled[]).map((o) => ({ nombre: o.name, x: o.x, y: o.y, w: o.width ?? 0, h: o.height ?? 0 })),
+    asentadas: [],
   };
+  // A person stands on a wall tile: whoever is not here today leaves it free.
+  for (const o of todos) if (o.type === "npc" && !objetos.includes(o)) m.muros[celdaDe(o.x, o.y - 1).ty * m.columnas + celdaDe(o.x, o.y - 1).tx] = 0;
   m.puntos.push(...vidaProcedural(m, semilla, lugar, dia, hora, visitas, cicloEscena, misionActiva));
+  asentar(m);
   return m;
 }
 
@@ -409,7 +420,49 @@ export function refrescarVidaProcedural(
   m.puntosEstaticos = base;
   const nuevaVida = vidaProcedural(m, semillaBase, lugar, dia, hora, visitas, cicloEscena, misionActiva);
   m.puntos = [...base, ...nuevaVida];
+  asentar(m);
   return nuevaVida;
+}
+
+// Things that stand on the floor are solid: nobody walks through a car or a wardrobe. How many tiles wide each one is;
+// the ones that hang on a wall (tres/cosas.ts, EN_PARED) are not here.
+const SOLIDAS: Record<string, number> = { bicicleta: 1, moto: 1, carro: 3, ropero: 1, wc: 1, lavabo: 1, regadera: 1, tinaco: 1, lavadero: 1, maceta: 1, estante: 1, asta: 1, aro_basquet: 1, jardinera: 1, puesto: 1 };
+
+// Takes from the floor the base tiles of the solid things of now, and gives back the ones of before. A tile that
+// would shut a door, a person or another thing off stays free.
+export function asentar(m: Mapa) {
+  for (const k of m.asentadas) m.muros[k] = 0;
+  m.asentadas = [];
+  const salida = Object.values(m.llegadas)[0] ?? m.inicio;
+  const desde = libreCerca(m, Math.floor(salida.x / TILE), Math.floor((salida.y - 1) / TILE));
+  if (!desde) return;
+  let antes = alcance(m, desde);
+  for (const p of m.puntos) {
+    const ancho = p.tipo === "objeto" ? SOLIDAS[p.nombre] : undefined;
+    if (!ancho) continue;
+    const ty = Math.floor((p.y - 1) / TILE);
+    const tx0 = Math.floor(p.x / TILE) - (ancho - 1) / 2;
+    const nuevas = [...Array(ancho).keys()].map((i) => ({ tx: tx0 + i, ty })).filter((c) => libre(m, c.tx, c.ty) && (c.tx !== desde.tx || c.ty !== desde.ty)).map((c) => c.ty * m.columnas + c.tx);
+    const alcanzadas = nuevas.filter((k) => antes.has(k)).length;
+    for (const k of nuevas) m.muros[k] = 1;
+    const ahora = alcance(m, desde);
+    if (ahora.size === antes.size - alcanzadas) {
+      antes = ahora;
+      m.asentadas.push(...nuevas);
+    } else for (const k of nuevas) m.muros[k] = 0;
+  }
+}
+
+// Every floor tile one can walk to from here.
+function alcance(m: Mapa, desde: Celda) {
+  const vistas = new Set([desde.ty * m.columnas + desde.tx]);
+  for (const k of vistas)
+    for (const [dx, dy] of VECINOS) {
+      const tx = (k % m.columnas) + dx;
+      const ty = Math.floor(k / m.columnas) + dy;
+      if (libre(m, tx, ty)) vistas.add(ty * m.columnas + tx);
+    }
+  return vistas;
 }
 
 export const visible = (p: Punto, hora: Hora) => !p.horas || p.horas.split(",").includes(hora);

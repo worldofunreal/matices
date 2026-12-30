@@ -6,22 +6,15 @@
 // After the days of the story (DIAS) come the free days, all alike (docs/diseno.md).
 import { estado, cambiarEstado, type Hora } from "./guardado";
 import { registrar } from "./eventos";
-import { DIAS } from "./progreso";
+import { DIAS, horaAlCruzar, puertaCerrada } from "./progreso";
 
 // Why a door can't be crossed now, or null. Texts in contenido/textos.yaml, section mundo.
-export function bloqueo(desde: string, horas: string | undefined): "noche" | "cerrado" | null {
-  const { hora } = estado();
-  if (hora === "noche" && desde === "casa") return "noche";
-  if (horas && !horas.split(",").includes(hora)) return "cerrado";
-  return null;
-}
+export const bloqueo = (desde: string, horas: string | undefined) => puertaCerrada(estado().hora, desde, horas);
 
 // After crossing a door: moves on to the next part of the day if it is time.
 export function revisarHora(lugar: string, desde?: string): Hora | null {
-  const { hora } = estado();
-  if (hora === "manana" && desde === "escuela_planta_baja" && lugar === "calle") return pasarA("tarde");
-  if (hora === "tarde" && lugar === "casa") return pasarA("noche");
-  return null;
+  const nueva = horaAlCruzar(estado().hora, desde, lugar);
+  return nueva === estado().hora ? null : pasarA(nueva);
 }
 
 function pasarA(hora: Hora): Hora {

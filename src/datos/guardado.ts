@@ -13,7 +13,7 @@ export interface Estado {
   creado: boolean; // finished character creation
   semilla: string; // random once per partida: decides the animals and crowd of the background
   nombre: string; // stays on the device; never goes into an event
-  dia: number; // 1 to 3
+  dia: number; // 1 to DIAS, then the free days
   hora: Hora;
   llegada: string | null; // arrival point after crossing a door
   visitas: Record<string, number>;

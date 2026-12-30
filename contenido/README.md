@@ -1,10 +1,10 @@
 # Contenido
 
-Texto de las escenas y del resto del juego. El juego lee estos archivos tal cual; los psicólogos los revisan aquí. Versión del contenido: `0.9.0` (borrador, sin revisión clínica).
+Texto de las escenas y del resto del juego. El juego lee estos archivos tal cual; los psicólogos los revisan aquí. Versión del contenido: `0.10.0` (borrador, sin revisión clínica).
 
 | Archivo | Qué es |
 | --- | --- |
-| `escenas.yaml` | Las escenas del demo (guion de Dayana): dónde y cuándo empiezan, sus líneas, opciones, minijuegos y marcas |
+| `escenas.yaml` | Las escenas del piloto (parten del guion de Dayana): dónde y cuándo empiezan, sus líneas, opciones, minijuegos y marcas |
 | `figuras.yaml` | La familia que aparece en la casa (mamá, papá, tío). Con `x` e `y` tiene su sitio en el mapa de la casa; sin sitio no aparece allí |
 | `textos.yaml` | Textos fijos: creación de personaje, los 40 nombres, cuadro de diálogo, mundo, letreros de las salidas |
 | `codigos.md` | Los códigos de las opciones y los eventos que guarda el juego |
@@ -28,11 +28,11 @@ Texto de las escenas y del resto del juego. El juego lee estos archivos tal cual
   saltable: true                       # se puede omitir
   ensena: salto                        # opcional: al terminar, el juego muestra el salto junto a su botón
   pasos:
-    - {de: madre, texto: "¡Buenos días! Ya despertaste."}
+    - {de: madre, texto: "¡Buenos días! Ya despertaste.", gesto: saluda} # gesto, opcional: lo que hace al decirlo (src/tres/gestos.ts); sin él, habla con las manos
     - opciones:                        # de 2 a 4; cada una: [CÓDIGO, texto, respuesta o null], y al final `cierra` si negarse termina ahí la escena y la emoción que expresa (codigos.md), si la expresa
         - [ACEPTA, "Está bien, mamá.", "Gracias. Nos vemos más tarde."]
         - [PIDE_AYUDA, "¿Podrías ayudarme?", null]
-    - {minijuego: refri}               # refri, estufa, ropero, cuerda, dibujo, pistas, examen, tienda, trabajo
+    - {minijuego: refri}               # los que hay: MINIJUEGOS en herramientas/contenido.ts
     - {marca: conocio_valeria}         # una marca que otras escenas pueden pedir con si y no
     - {de: sistema, titulo: "Alarma escolar", texto: "Es hora de ponerte el uniforme en tu cuarto."}
 ```
@@ -64,18 +64,22 @@ Los objetivos del día van en `hitos:`, al final de `escenas.yaml`, en orden. El
 
 ```yaml
 hitos:
-  - { dia: 1, hora: manana, lugar: casa, objeto: refrigerador, mision: Sacar los huevos del refrigerador, etiqueta: Refrigerador, cumple: [T06] }
-  - { dia: 1, hora: manana, lugar: casa, puertaDestino: calle, mision: Salir de casa rumbo a la escuela, etiqueta: Salir a la calle, cumple: [T09] }
+  - { dia: 2, hora: manana, lugar: escuela_planta_baja, mision: Ir a la escuela, etiqueta: Escuela, cumple: [X01] }
+  - { dia: 2, hora: noche, lugar: casa, objeto: mesa, mision: Hacer el letrero para la kermés, etiqueta: Letrero, cumple: [E2-01] }
 ```
 
 - `dia`, `hora` y `lugar`: cuándo y dónde vale el objetivo.
 - `objeto`, o `puertaDestino` (la puerta que lleva a otro lugar): a qué apunta la guía. Debe existir en el mapa.
 - `mision`: el letrero de arriba. `etiqueta`: el nombre en la guía.
+- Camino al objetivo, la flecha señala a quien tenga una escena en ese lugar, en el orden del archivo. Nunca señala una escena delicada.
 - `libre: true` en vez de `dia`: vale cada día libre, después de la historia; su `cumple` son escenas libres.
 - `cumple`: una o más escenas. Basta con que una esté hecha. Un objetivo sin `cumple` dura hasta que cambie la parte del día, así que va al final de su bloque.
 
 ## Reglas
 
+- Si varias escenas pueden empezar a la vez, sale la que está primero en el archivo.
+- Una persona o cosa que solo está algunos días lleva en el mapa la propiedad `dias` (`"1,2,libre"`); sin ella está siempre.
+- Una escena que pide un lugar, una hora, un día o una persona que nunca coinciden rompe la compilación.
 - Toda opción lleva un código de `codigos.md`. Una opción sin código o con un código que no existe rompe la compilación.
 - Una escena `delicada` siempre es `saltable`: el niño puede saltarla y pedir ayuda en cualquier momento. Las reglas de pausa están en `docs/diseno.md`.
 - Una espera que el juego anuncia (`tras`) nunca va en la cama: impediría dormir. Para esperar sin anunciarlo, usa `si:` con una marca. El validador lo rechaza.

@@ -1,25 +1,34 @@
-// The walking world: the child's character walks over the map and around its walls,
-// the camera follows, and everything is drawn on a canvas at a whole-number zoom so the pixel art
-// stays sharp. HTML over the canvas (door signs, speech) is
+// The walking world: the child's character walks over the map and around its walls, in map pixels, and the camera
+// follows. tres/vista.ts draws it in 3D from what is worked out here. HTML over the canvas (door signs, speech) is
 // placed here every frame from its world point. The rules (doors, hours, situations) live in pantallas/Mundo.tsx.
 import type { Hora } from "../datos/guardado";
-import { piezaYa, CUADRO } from "../lienzo/arte";
-import { capas, coloresDe, filaDe, type Apariencia, type Direccion } from "../personaje/apariencia";
+import type { Apariencia, Direccion } from "../personaje/apariencia";
+import type { Pose } from "../tres/figura.ts";
+import { GESTOS, type Gesto } from "../tres/gestos.ts";
+import { trajeDe } from "../tres/traje.ts";
+import { DISTANCIAS, MIRADA, TOPES, Vista, type Particula } from "../tres/vista.ts";
 import { TILE, celdaDe, libre, libreCerca, rutaA, visible, type Mapa, type Punto, type Puerta } from "./mapa";
 
 const VELOCIDAD = 90; // game pixels per second
 const CORRER = 165; // running
 const PASO_MS = 140; // time per walking frame
-const LADO_CORTO = 360; // the short side of the screen shows about this many game pixels
-const ZOOM_MAX = 4; // the closest the child can zoom, in whole steps
+const PAUSA_MS = 60; // time between frames while the world stands still under a card
+const ESCENA_MS = 30; // and under a scene, where whoever speaks still moves
+const HABITOS: Gesto[] = ["mira", "tararea", "piedrita", "estira"]; // what the character does when left standing
+const ESPERA_HABITO = 5; // seconds still before the first one
+const CADA_HABITO = 8; // and from each one to the next
+const ZOOM_MAX = DISTANCIAS.length; // the closest the child can zoom, in whole steps
+const GIRO_POR_PIXEL = 0.006; // how much the view turns as the finger drags
 const ARRASTRE = 8; // screen pixels a finger moves before a tap becomes a drag
 const PIE = { media: 10, alto: 12 }; // the feet box is 20 × 12 px, its bottom edge at the feet
-const LUZ: Record<Hora, string | null> = { manana: null, tarde: "#ffe6c4", noche: "#6f7fb8" }; // multiplied over the map
+const ANGULO: Record<Direccion, number> = { abajo: 0, der: Math.PI / 2, arriba: Math.PI, izq: -Math.PI / 2 };
+const HACIA: Record<Direccion, [number, number]> = { abajo: [0, 1], arriba: [0, -1], izq: [-1, 0], der: [1, 0] };
 const FLECHAS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0], ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1] };
 // The zoom the child picked stays while they walk from place to place.
-let zoomElegido: number | null = null;
+let zoomElegido = 2;
 
 export type AccionPersonaje = "brincar" | "golpear_1" | "golpear_2" | "patada_remate" | "golpear" | "patear";
+const GOLPES: Record<Exclude<AccionPersonaje, "brincar">, Gesto> = { golpear_1: "golpe_der", golpear_2: "golpe_izq", patada_remate: "patada", golpear: "golpe_der", patear: "patada" };
 
 export interface ResultadoAccion {
   accion: AccionPersonaje;
@@ -33,7 +42,7 @@ export interface ResultadoAccion {
 }
 
 export interface OpcionesMotor {
-  canvas: HTMLCanvasElement;
+  marco: HTMLElement; // the canvas of the 3D world goes in here
   mapa: Mapa;
   x: number;
   y: number;
@@ -56,15 +65,19 @@ export class Motor {
   correrAlDestino = false; // double-tap run to destination
   guia: { x: number; y: number } | null = null;
   private o: OpcionesMotor;
-  private ctx: CanvasRenderingContext2D;
+  private vista: Vista;
+  private canvas: HTMLCanvasElement;
   private ruta: { x: number; y: number }[] = [];
   private alLlegar: (() => void) | null = null;
   private teclas = new Set<string>();
-  private z = 1;
-  private zoomObjetivo = 1;
-  private cam = { x: 0, y: 0 };
-  private camPos = { x: 0, y: 0 };
-  private camInicializado = false;
+  private zoomObjetivo = zoomElegido;
+  private distancia = DISTANCIAS[zoomElegido - 1];
+  private mirada = { ...MIRADA }; // where the camera looks from
+  private miradaObjetivo = { ...MIRADA }; // where the child turned it to
+  private angulo: number; // where the character faces, in any direction
+  private rumbo: number; // where they are turning to
+  private marcha = 0; // 0 standing, 1 walking, up to 1.3 running; it eases in and out
+  private puntosVistos: Punto[];
   private entidadHover: Punto | null = null;
   private ultimoHover: Punto | null = null;
   private hoverAlfa = 0;
@@ -72,9 +85,7 @@ export class Motor {
   private tiempo = 0;
   private ultimo = 0;
   private raf = 0;
-  private libre = false; // true while the child has moved the view; false while the camera follows the walker
-  private mirada = { x: 0, y: 0 }; // the top-left of the view while it is not following
-  private arrastre: { id: number; x: number; y: number; cam: { x: number; y: number }; movio: boolean } | null = null;
+  private arrastre: { id: number; x: number; y: number; giro: number; alto: number; movio: boolean } | null = null;
   private temporizadorHold = 0;
   private destinoSostenido: { x: number; y: number } | null = null;
   private ultimoTap = 0;
@@ -89,7 +100,14 @@ export class Motor {
   private tUltimoDestello = 0;
   private acumulado = 0; // wheel movement not yet turned into a zoom step
   private shift = false;
-  private accionActiva: { tipo: AccionPersonaje; t0: number; duracion: number } | null = null;
+  private accionActiva: { tipo: AccionPersonaje; gesto: Gesto; t0: number; duracion: number } | null = null;
+  private saltos = 0;
+  private actos = new Map<Punto | "yo", { gesto: Gesto; t0: number; segundos: number }>(); // what someone does for a while (actuar)
+  private habitos: Gesto[];
+  private quietoDesde = 0;
+  private deFrente = 0; // 1 while the character turns to the camera to be seen, 0 facing where they walk
+  private conGente = false; // stopped, but under a scene: the people still move
+  private calma = matchMedia("(prefers-reduced-motion: reduce)").matches; // no habits, no gestures, no somersaults
   private saltoDemostracion = false;
   private pasoCombo = 0; // 0: golpe 1, 1: golpe 2, 2: patada remate
   private tUltimoAtaque = 0;
@@ -101,17 +119,24 @@ export class Motor {
 
   constructor(o: OpcionesMotor) {
     this.o = o;
+    this.vista = new Vista(o.mapa, o.hora, trajeDe(o.apariencia));
+    this.habitos = o.apariencia.extras.includes("mochila") ? ["mochila", ...HABITOS] : HABITOS;
+    this.canvas = this.vista.canvas;
+    this.puntosVistos = o.mapa.puntos;
+    this.angulo = this.rumbo = ANGULO[o.dir];
     this.x = o.x;
     this.y = o.y;
     this.dir = o.dir;
-    this.ctx = o.canvas.getContext("2d")!;
-    if (this.bloquea(this.x, this.y)) {
-      const c = libreCerca(o.mapa, Math.floor(this.x / TILE), Math.floor((this.y - PIE.alto / 2) / TILE));
-      if (c) {
-        this.x = c.tx * TILE + TILE / 2;
-        this.y = c.ty * TILE + TILE;
-      }
-    }
+    this.salirDelMuro();
+  }
+
+  // Something solid took the floor the child stands on: they go to the nearest free tile.
+  private salirDelMuro() {
+    if (!this.bloquea(this.x, this.y)) return;
+    const c = libreCerca(this.o.mapa, Math.floor(this.x / TILE), Math.floor((this.y - PIE.alto / 2) / TILE));
+    if (!c) return;
+    this.x = c.tx * TILE + TILE / 2;
+    this.y = c.ty * TILE + TILE;
   }
 
   // Running right now: moving with the run button on, Shift held, tap-and-hold or double-tap.
@@ -186,15 +211,11 @@ export class Motor {
       patear: { duracion: 300, alcance: 52, lunge: 14, paso: 3 },
     };
     const cfg = configAccion[tipo] ?? configAccion.golpear_1;
-    this.accionActiva = { tipo, t0: this.tiempo, duracion: cfg.duracion };
+    // On the move the jump is a somersault; standing, one opens up and the next one spins.
+    const salto = this.calma || this.saltoDemostracion ? "salto" : this.moviendo ? "mortal" : this.saltos++ % 2 ? "salto_vuelta" : "salto";
+    this.accionActiva = { tipo, gesto: tipo === "brincar" ? salto : GOLPES[tipo], t0: this.tiempo, duracion: cfg.duracion };
 
-    const dirOffsets: Record<Direccion, [number, number]> = {
-      abajo: [0, 1],
-      arriba: [0, -1],
-      izq: [-1, 0],
-      der: [1, 0],
-    };
-    const [dx, dy] = dirOffsets[this.dir];
+    const [dx, dy] = HACIA[this.dir];
     const centroX = this.x + (tipo === "brincar" ? 0 : dx * (cfg.alcance / 2));
     const centroY = this.y + (tipo === "brincar" ? 0 : dy * (cfg.alcance / 2));
 
@@ -290,6 +311,35 @@ export class Motor {
     return this.ejecutarAccion("brincar");
   }
 
+  // Someone does something for a while: "yo" is the child's character and the others go by their point or their name on
+  // the map. By the clock of the page, as a scene can start before the first frame.
+  actuar(quien: Punto | string, gesto: Gesto, segundos: number = GESTOS[gesto].dura) {
+    const p = typeof quien === "string" && quien !== "yo" ? this.o.mapa.puntos.find((x) => x.nombre === quien && visible(x, this.o.hora)) : (quien as Punto | "yo");
+    if (p && !this.calma) this.actos.set(p, { gesto, t0: performance.now(), segundos });
+  }
+
+  private actoDe(quien: Punto | "yo"): Pose["gesto"] {
+    const a = this.actos.get(quien);
+    if (!a) return null;
+    const t = Math.max(0, this.tiempo - a.t0) / 1000;
+    if (t < a.segundos) return { cual: a.gesto, t };
+    this.actos.delete(quien);
+    return null;
+  }
+
+  // What the child's character does besides walking: the jump or the blow of now, what the story asks of them, or a
+  // small habit after a while standing still.
+  private loSuyo(): Pose["gesto"] {
+    const a = this.accionActiva;
+    if (a) return { cual: a.gesto, t: ((this.tiempo - a.t0) / a.duracion) * GESTOS[a.gesto].dura };
+    const acto = this.actoDe("yo");
+    const quieto = (this.tiempo - this.quietoDesde) / 1000 - ESPERA_HABITO;
+    if (acto || this.calma || quieto < 0) return acto;
+    const cual = this.habitos[Math.floor(quieto / CADA_HABITO) % this.habitos.length];
+    const t = quieto % CADA_HABITO;
+    return t < GESTOS[cual].dura ? { cual, t } : null;
+  }
+
   golpear(): ResultadoAccion {
     return this.atacar();
   }
@@ -299,6 +349,7 @@ export class Motor {
   }
 
   iniciar() {
+    this.o.marco.append(this.canvas);
     this.medir();
     addEventListener("resize", this.medir);
     addEventListener("keydown", this.teclaBajar);
@@ -307,18 +358,20 @@ export class Motor {
     addEventListener("pointermove", this.mover);
     addEventListener("pointerup", this.soltar);
     addEventListener("pointercancel", this.cancelar);
-    this.o.canvas.addEventListener("pointerdown", this.bajar);
-    this.o.canvas.addEventListener("pointerleave", this.alSalirPuntero);
-    this.o.canvas.addEventListener("wheel", this.rueda, { passive: false });
-    this.ultimo = performance.now();
+    this.canvas.addEventListener("pointerdown", this.bajar);
+    this.canvas.addEventListener("pointerleave", this.alSalirPuntero);
+    this.canvas.addEventListener("wheel", this.rueda, { passive: false });
+    this.ultimo = this.quietoDesde = performance.now();
     const cuadro = (t: number) => {
+      this.raf = requestAnimationFrame(cuadro);
+      if (this.pausado && t - this.ultimo < (this.conGente ? ESCENA_MS : PAUSA_MS)) return; // still under a scene or a card: fewer frames are enough
       const dt = Math.min(0.05, (t - this.ultimo) / 1000);
+      if (!this.pausado) this.vista.calibrar(t - this.ultimo);
       this.ultimo = t;
       this.tiempo = t;
       this.actualizar(dt);
       this.dibujar(dt);
       this.o.alCuadro();
-      this.raf = requestAnimationFrame(cuadro);
     };
     this.raf = requestAnimationFrame(cuadro);
   }
@@ -333,23 +386,14 @@ export class Motor {
     removeEventListener("pointermove", this.mover);
     removeEventListener("pointerup", this.soltar);
     removeEventListener("pointercancel", this.cancelar);
-    this.o.canvas.removeEventListener("pointerdown", this.bajar);
-    this.o.canvas.removeEventListener("pointerleave", this.alSalirPuntero);
-    this.o.canvas.removeEventListener("wheel", this.rueda);
-    this.o.canvas.style.cursor = "default";
+    this.canvas.removeEventListener("pointerdown", this.bajar);
+    this.canvas.removeEventListener("pointerleave", this.alSalirPuntero);
+    this.canvas.removeEventListener("wheel", this.rueda);
+    this.canvas.style.cursor = "default";
+    this.vista.soltar();
   }
 
-  // The canvas fills the window; the zoom keeps the short side at about LADO_CORTO game pixels.
-  private medir = () => {
-    const c = this.o.canvas;
-    const dpr = devicePixelRatio || 1;
-    c.width = Math.round(innerWidth * dpr);
-    c.height = Math.round(innerHeight * dpr);
-    const objetivo = zoomElegido ?? Math.max(1, Math.floor(Math.min(c.width, c.height) / LADO_CORTO));
-    this.zoomObjetivo = objetivo;
-    if (this.z <= 1 && !zoomElegido) this.z = objetivo;
-    this.ctx.imageSmoothingEnabled = false;
-  };
+  private medir = () => this.vista.medir();
 
   private teclaBajar = (e: KeyboardEvent) => {
     if (e.key === "Shift") this.shift = true;
@@ -378,9 +422,9 @@ export class Motor {
     this.fijarZoom(Math.round(this.zoomObjetivo) - 1);
   }
 
-  // Back to following the walker.
+  // The camera goes back behind the character.
   centrar() {
-    this.libre = false;
+    this.miradaObjetivo = { ...MIRADA };
   }
 
   private fijarZoom(nuevo: number) {
@@ -390,15 +434,14 @@ export class Motor {
     zoomElegido = n;
   }
 
-  // A tap walks or acts (see Mundo.tsx). Holding runs towards the pointer; a drag moves the view.
+  // A tap walks or acts (see Mundo.tsx). Holding runs towards the pointer; a drag turns the camera around the child.
   private bajar = (e: PointerEvent) => {
     clearTimeout(this.temporizadorHold);
-    this.arrastre = { id: e.pointerId, x: e.clientX, y: e.clientY, cam: { ...this.cam }, movio: false };
+    this.arrastre = { id: e.pointerId, x: e.clientX, y: e.clientY, giro: this.miradaObjetivo.giro, alto: this.miradaObjetivo.alto, movio: false };
     this.temporizadorHold = window.setTimeout(() => {
       const a = this.arrastre;
       if (!a || a.id !== e.pointerId || a.movio || this.pausado) return;
       this.corriendoSostenido = true;
-      this.libre = false;
       const p = this.aMundo(e.clientX, e.clientY);
       this.destinoSostenido = p;
       this.caminarA(p.x, p.y);
@@ -426,20 +469,18 @@ export class Motor {
       if (Math.hypot(dx, dy) <= ARRASTRE) return;
       clearTimeout(this.temporizadorHold);
       a.movio = true;
-      this.libre = true;
       this.entidadHover = null;
-      this.o.canvas.style.cursor = "default";
+      this.canvas.style.cursor = "default";
     }
-    const c = this.o.canvas;
-    const porPixel = c.width / c.getBoundingClientRect().width / this.z; // game pixels per screen pixel
-    this.mirada = { x: a.cam.x - dx * porPixel, y: a.cam.y - dy * porPixel };
+    const entre = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
+    this.miradaObjetivo = { giro: entre(a.giro - dx * GIRO_POR_PIXEL, -TOPES.giro, TOPES.giro), alto: entre(a.alto + dy * GIRO_POR_PIXEL, TOPES.bajo, TOPES.sobre) };
   };
 
   private actualizarHover(cx: number, cy: number) {
     if (this.arrastre?.movio || this.pausado) {
       if (this.entidadHover) {
         this.entidadHover = null;
-        this.o.canvas.style.cursor = "default";
+        this.canvas.style.cursor = "default";
       }
       return;
     }
@@ -447,22 +488,22 @@ export class Motor {
     if (pt) {
       this.entidadHover = pt;
       this.ultimoHover = pt;
-      this.o.canvas.style.cursor = "pointer";
+      this.canvas.style.cursor = "pointer";
       return;
     }
     const puerta = this.puertaEn(cx, cy);
     if (puerta) {
       this.entidadHover = null;
-      this.o.canvas.style.cursor = "pointer";
+      this.canvas.style.cursor = "pointer";
       return;
     }
     this.entidadHover = null;
-    this.o.canvas.style.cursor = "default";
+    this.canvas.style.cursor = "default";
   }
 
   private alSalirPuntero = () => {
     this.entidadHover = null;
-    this.o.canvas.style.cursor = "default";
+    this.canvas.style.cursor = "default";
   };
 
   private soltar = (e: PointerEvent) => {
@@ -506,18 +547,9 @@ export class Motor {
     this.acumulado = 0;
   };
 
-  // The thing under a tap, if it is an object, a person or an animal. The one in front (lower on screen) wins.
+  // The thing under a tap, if it is an object, a person or an animal. The nearest one wins.
   puntoEn(cx: number, cy: number): Punto | null {
-    const { x, y } = this.aMundo(cx, cy);
-    let mejor: Punto | null = null;
-    for (const p of this.o.mapa.puntos) {
-      if (!visible(p, this.o.hora)) continue;
-      const img = p.tipo === "npc" && p.piel !== undefined ? piezaYa(p.arte, { piel: p.piel }) : piezaYa(p.arte, { tinte: p.tinte });
-      const w = p.tipo === "npc" && p.piel === undefined ? CUADRO.ancho : (img?.width ?? 24);
-      const h = p.tipo === "npc" && p.piel === undefined ? CUADRO.alto : (img?.height ?? 24);
-      if (x >= p.x - w / 2 - 8 && x <= p.x + w / 2 + 8 && y >= p.y - h - 18 && y <= p.y + 8 && (!mejor || p.y > mejor.y)) mejor = p;
-    }
-    return mejor;
+    return this.vista.puntoEn(cx, cy);
   }
 
   puertaEn(cx: number, cy: number): Puerta | null {
@@ -534,11 +566,20 @@ export class Motor {
     this.caminarA(x, y);
   }
 
-  // Walks to a point, then does what the child asked for (the tile below an object, or beside a person).
+  // Walks to a point, turns to it and does what the child asked for (the tile below an object, or beside a person).
   irA(p: { x: number; y: number }, accion: () => void) {
+    const llega = () => {
+      this.encarar(p.x - this.x, p.y - this.y);
+      accion();
+    };
     this.caminarA(p.x, p.y + TILE / 2);
-    if (this.ruta.length) this.alLlegar = accion;
-    else accion();
+    if (this.ruta.length) this.alLlegar = llega;
+    else llega();
+  }
+
+  private encarar(dx: number, dy: number) {
+    this.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "der" : "izq") : dy > 0 ? "abajo" : "arriba";
+    this.rumbo = Math.atan2(dx, dy);
   }
 
   // Stops where it is (someone speaks to the child); the next tap or key walks again.
@@ -551,8 +592,10 @@ export class Motor {
     this.teclas.clear();
   }
 
-  pausar(pausa: boolean) {
+  // `conGente`: under a scene, where the people of the world are still seen.
+  pausar(pausa: boolean, conGente = false) {
     this.pausado = pausa;
+    this.conGente = conGente;
     if (pausa) {
       clearTimeout(this.temporizadorHold);
       this.corriendoSostenido = false;
@@ -565,7 +608,6 @@ export class Motor {
   }
 
   private caminarA(x: number, y: number) {
-    this.libre = false; // a new walk brings the view back to the walker
     this.alLlegar = null;
     this.ruta = [];
     const destino = libreCerca(this.o.mapa, Math.floor(x / TILE), Math.floor(y / TILE));
@@ -574,18 +616,9 @@ export class Motor {
     this.ruta = rutaA(this.o.mapa, origen, destino).map((c) => ({ x: c.tx * TILE + TILE / 2, y: c.ty * TILE + TILE / 2 }));
   }
 
-  // Screen point (CSS pixels) → game point, from the camera of the last frame.
+  // Screen point (CSS pixels) → the floor there, in map pixels.
   private aMundo(cx: number, cy: number) {
-    const r = this.o.canvas.getBoundingClientRect();
-    const k = this.o.canvas.width / r.width;
-    const px = (cx - r.left) * k;
-    const py = (cy - r.top) * k;
-    const transX = -Math.round(this.cam.x * this.z);
-    const transY = -Math.round(this.cam.y * this.z);
-    return {
-      x: (px - transX) / this.z,
-      y: (py - transY) / this.z,
-    };
+    return this.vista.aMundo(cx, cy);
   }
 
   private velocidadDeRuta(): [number, number] {
@@ -604,6 +637,11 @@ export class Motor {
   }
 
   private actualizar(dt: number) {
+    if (this.puntosVistos !== this.o.mapa.puntos) {
+      this.puntosVistos = this.o.mapa.puntos;
+      this.vista.acomodar();
+      this.salirDelMuro();
+    }
     let vx = 0;
     let vy = 0;
     if (!this.pausado) {
@@ -616,7 +654,9 @@ export class Motor {
           vy += FLECHAS[t][1];
         }
         if (vx || vy) {
-          this.libre = false; // walking with the keys brings the view back to the walker
+          // "Up" is away from the camera, wherever it is turned to.
+          const [c, d] = [Math.cos(this.mirada.giro), Math.sin(this.mirada.giro)];
+          [vx, vy] = [vx * c + vy * d, vy * c - vx * d];
           this.ruta = [];
           this.alLlegar = null;
           const n = Math.hypot(vx, vy);
@@ -632,9 +672,20 @@ export class Motor {
     if (vx && !this.bloquea(this.x + vx * dt, this.y)) this.x += vx * dt;
     if (vy && !this.bloquea(this.x, this.y + vy * dt)) this.y += vy * dt;
     this.moviendo = this.x !== x0 || this.y !== y0;
-    if (vx || vy) this.dir = Math.abs(vx) > Math.abs(vy) ? (vx > 0 ? "der" : "izq") : vy > 0 ? "abajo" : "arriba";
+    if (vx || vy) this.encarar(vx, vy);
+    const giro = this.rumbo - this.angulo;
+    this.angulo += Math.atan2(Math.sin(giro), Math.cos(giro)) * (1 - Math.exp(-dt * 14)); // the short way around
     // Running plays the same steps faster.
-    this.tPaso = this.moviendo ? this.tPaso + dt * 1000 * (Math.hypot(vx, vy) / VELOCIDAD) : 0;
+    if (this.moviendo) this.tPaso += dt * 1000 * (Math.hypot(vx, vy) / VELOCIDAD);
+    if (this.moviendo) this.actos.delete("yo");
+    if (this.moviendo || this.pausado || this.accionActiva || this.actos.has("yo")) this.quietoDesde = this.tiempo;
+    const meta = this.moviendo ? (this.rapido ? 1.3 : 0.8) : 0;
+    this.marcha += (meta - this.marcha) * (1 - Math.exp(-dt * 12));
+    if (!meta && this.marcha < 0.02) this.marcha = 0;
+    const camara = 1 - Math.exp(-dt * 14);
+    this.mirada.giro += (this.miradaObjetivo.giro - this.mirada.giro) * camara;
+    this.mirada.alto += (this.miradaObjetivo.alto - this.mirada.alto) * camara;
+    this.distancia += (DISTANCIAS[this.zoomObjetivo - 1] - this.distancia) * (1 - Math.exp(-dt * 8));
 
     // Smooth hover alpha transition
     const objetivoAlfa = this.entidadHover ? 1 : 0;
@@ -692,521 +743,174 @@ export class Motor {
   }
 
   private dibujar(dt = 0.016) {
-    const { canvas: c, mapa: m } = this.o;
-    const ctx = this.ctx;
+    const t = this.tiempo;
+    const particulas: Particula[] = [];
 
-    // Smooth Zoom interpolation
-    if (Math.abs(this.z - this.zoomObjetivo) > 0.001) {
-      const factorZoom = 1 - Math.exp(-dt * 8);
-      const antesZ = this.z;
-      this.z += (this.zoomObjetivo - this.z) * factorZoom;
-      if (Math.abs(this.z - this.zoomObjetivo) < 0.001) {
-        this.z = this.zoomObjetivo;
-        this.ctx.imageSmoothingEnabled = false;
-      } else {
-        this.ctx.imageSmoothingEnabled = true;
-      }
-      const centroX = this.camPos.x + c.width / antesZ / 2;
-      const centroY = this.camPos.y + c.height / antesZ / 2;
-      this.camPos.x = centroX - c.width / this.z / 2;
-      this.camPos.y = centroY - c.height / this.z / 2;
-      if (this.libre) {
-        this.mirada.x = this.camPos.x;
-        this.mirada.y = this.camPos.y;
-      }
-    }
-
-    const z = this.z;
-    const vw = c.width / z;
-    const vh = c.height / z;
-
-    // The camera follows the walker, unless the child has moved the view. It stops at the map's edges; a map
-    // smaller than the view is centered.
-    const encajar = (pos: number, mide: number, vista: number) => (mide > vista ? Math.min(Math.max(pos, 0), mide - vista) : (mide - vista) / 2);
-    const destino = this.libre ? this.mirada : { x: this.x - vw / 2, y: this.y - PIE.alto * 2 - vh / 2 };
-    const fijo = { x: encajar(destino.x, m.ancho, vw), y: encajar(destino.y, m.alto, vh) };
-    if (this.libre) this.mirada = fijo;
-
-    if (!this.camInicializado) {
-      this.camPos = { x: fijo.x, y: fijo.y };
-      this.cam = { x: fijo.x, y: fijo.y };
-      this.camInicializado = true;
-    } else if (this.arrastre?.movio) {
-      this.camPos = { x: fijo.x, y: fijo.y };
-      this.cam = { x: fijo.x, y: fijo.y };
-    } else {
-      const factorCam = 1 - Math.exp(-dt * 12);
-      this.camPos.x += (fijo.x - this.camPos.x) * factorCam;
-      this.camPos.y += (fijo.y - this.camPos.y) * factorCam;
-      this.camPos.x = encajar(this.camPos.x, m.ancho, vw);
-      this.camPos.y = encajar(this.camPos.y, m.alto, vh);
-      this.cam = { x: this.camPos.x, y: this.camPos.y };
-    }
-
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = "#1d1a24";
-    ctx.fillRect(0, 0, c.width, c.height);
-
-    const transX = -Math.round(this.cam.x * z);
-    const transY = -Math.round(this.cam.y * z);
-    ctx.setTransform(z, 0, 0, z, transX, transY);
-
-    // The ground: only the part on screen is drawn.
-    const fondo = piezaYa(`lugares/${m.lugar}/fondo`);
-    if (fondo) {
-      const sx = Math.max(0, Math.floor(this.cam.x));
-      const sy = Math.max(0, Math.floor(this.cam.y));
-      const sw = Math.min(m.ancho, Math.ceil(this.cam.x + vw)) - sx;
-      const sh = Math.min(m.alto, Math.ceil(this.cam.y + vh)) - sy;
-      ctx.drawImage(fondo, sx, sy, sw, sh, sx, sy, sw, sh);
-    }
-
-    // Soft floor halo under the active target's feet (drawn on floor layer, beneath all figures)
-    if (this.guia && !this.pausado) {
-      const k = 0.5 + 0.5 * Math.sin(this.tiempo / 450);
-      ctx.save();
-      ctx.beginPath();
-      ctx.ellipse(this.guia.x, this.guia.y, 16 + 2 * k, 8 + 1 * k, 0, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(242, 193, 78, 0.25)";
-      ctx.fill();
-      ctx.strokeStyle = "rgba(242, 193, 78, 0.65)";
-      ctx.lineWidth = 1.6;
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    // Floor halo for hovered entity
+    // Halos on the floor: under the goal, under what the pointer is on, and where the child tapped.
+    const halos: { x: number; y: number; r: number; fuerza: number }[] = [];
+    if (this.guia && !this.pausado) halos.push({ x: this.guia.x, y: this.guia.y, r: 0.62 + 0.08 * Math.sin(t / 450), fuerza: 1 });
     if (this.ultimoHover && this.hoverAlfa > 0.01 && !this.pausado) {
       const p = this.ultimoHover;
-      const esGuia = this.guia && Math.hypot(p.x - this.guia.x, p.y - this.guia.y) < 4;
-      if (!esGuia) {
-        const k = 0.5 + 0.5 * Math.sin(this.tiempo / 350);
-        ctx.save();
-        ctx.beginPath();
-        const radX = (p.tipo === "npc" ? 14 : 16) + 1.5 * k;
-        const radY = (p.tipo === "npc" ? 7 : 8) + 0.8 * k;
-        ctx.ellipse(p.x, p.y, radX, radY, 0, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255, 230, 150, ${0.28 * this.hoverAlfa})`;
-        ctx.fill();
-        ctx.strokeStyle = `rgba(255, 215, 100, ${0.75 * this.hoverAlfa})`;
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-        ctx.restore();
-      }
+      if (!this.guia || Math.hypot(p.x - this.guia.x, p.y - this.guia.y) >= 4) halos.push({ x: p.x, y: p.y, r: 0.55, fuerza: this.hoverAlfa });
+    }
+    this.ondas = this.ondas.filter((o) => t - o.t0 < 350);
+    for (const o of this.ondas) {
+      const prog = (t - o.t0) / 350;
+      halos.push({ x: o.x, y: o.y, r: 0.15 + 0.5 * prog, fuerza: 1 - prog });
     }
 
     // Guide path dots on the floor (only when not immediately next to the goal)
     const distGuia = this.guia ? Math.hypot(this.guia.x - this.x, this.guia.y - this.y) : 0;
-    if (this.rutaGuia.length > 1 && !this.pausado && distGuia > 110) {
-      const ahora = this.tiempo;
-      ctx.save();
-      for (let i = 0; i < this.rutaGuia.length - 1; i++) {
+    if (this.rutaGuia.length > 1 && !this.pausado && distGuia > 110)
+      for (let i = 0; i < Math.min(50, this.rutaGuia.length - 1); i++) {
         const c = this.rutaGuia[i];
-        const cx = c.tx * TILE + TILE / 2;
-        const cy = c.ty * TILE + TILE / 2;
-        const flujo = Math.sin(ahora / 260 - i * 0.7);
-        const radio = 3 + 1.2 * flujo;
-        const alfa = 0.45 + 0.35 * flujo;
-        ctx.fillStyle = "#f2c14e";
-        ctx.globalAlpha = Math.max(0.1, alfa);
-        ctx.beginPath();
-        ctx.arc(cx, cy, Math.max(1, radio), 0, Math.PI * 2);
-        ctx.fill();
+        particulas.push({ x: c.tx * TILE + TILE / 2, y: c.ty * TILE + TILE / 2, alto: 0.05, r: 0.17 + 0.06 * Math.sin(t / 260 - i * 0.7), color: "#f2c14e", plana: true });
       }
-      ctx.restore();
+    this.destellosGuia = this.destellosGuia.filter((d) => t - d.t0 < 700);
+    for (const d of this.destellosGuia) {
+      const prog = (t - d.t0) / 700;
+      particulas.push({ x: d.x, y: d.y, alto: 0.3 + prog * (d.dy / 14), r: 0.1 * (1 - prog), color: "#ffe08a" });
     }
 
-    // Touch ripples on the floor
-    const ahoraOndas = this.tiempo;
-    this.ondas = this.ondas.filter((o) => ahoraOndas - o.t0 < 350);
-    for (const o of this.ondas) {
-      const prog = (ahoraOndas - o.t0) / 350;
-      const radio = 3 + 18 * prog;
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, (1 - prog) * 0.75);
-      ctx.strokeStyle = "#f2c14e";
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.arc(o.x, o.y, radio, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    // Dust puffs on the ground behind sprinting feet
-    const ahoraPolvo = this.tiempo;
-    this.particulasPolvo = this.particulasPolvo.filter((p) => ahoraPolvo - p.t0 < 250);
+    // Dust: behind running feet, and around them on landing.
+    this.particulasPolvo = this.particulasPolvo.filter((p) => t - p.t0 < 250);
     for (const p of this.particulasPolvo) {
-      const prog = (ahoraPolvo - p.t0) / 250;
-      const radio = p.r + 3.5 * prog;
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, (1 - prog) * 0.45);
-      ctx.fillStyle = "#e8dfd3";
-      ctx.beginPath();
-      ctx.arc(p.x, p.y - prog * 3, radio, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
+      const prog = (t - p.t0) / 250;
+      particulas.push({ x: p.x, y: p.y - 6, alto: 0.08 + prog * 0.2, r: (p.r / 18) * (1 - prog * 0.7), color: "#e8dfd3" });
+    }
+    this.polvoAterrizaje = this.polvoAterrizaje.filter((p) => t - p.t0 < p.duracion);
+    for (const p of this.polvoAterrizaje) {
+      const prog = (t - p.t0) / p.duracion;
+      particulas.push({ x: p.x + (p.vx * (t - p.t0)) / 1000, y: p.y - 6, alto: 0.08 + Math.sin(prog * Math.PI) * 0.16, r: (p.r / 18) * (1 - prog * 0.8), color: "#e0d3c1" });
+    }
+    this.chispasHit = this.chispasHit.filter((s) => t - s.t0 < s.duracion);
+    for (const s of this.chispasHit) {
+      const dtS = (t - s.t0) / 1000;
+      const prog = (t - s.t0) / s.duracion;
+      particulas.push({ x: s.x + s.vx * dtS, y: s.y + s.vy * dtS + 14, alto: 0.7 + Math.sin(prog * Math.PI) * 0.35, r: (s.r / 16) * (1 - prog * 0.8), color: s.color });
     }
 
-    // Everything that stands on the ground is drawn from back to front, by its feet.
-    const cosas: { y: number; dibujar: () => void }[] = [];
-    for (const p of m.puntos) {
-      if (!visible(p, this.o.hora)) continue;
-      const shakeInfo = this.sacudidas.get(p.nombre);
-      let shakeX = 0;
-      let deformX = 1;
-      let deformY = 1;
-      if (shakeInfo) {
-        const dtShake = this.tiempo - shakeInfo.t0;
-        if (dtShake < shakeInfo.duracion) {
-          const factor = 1 - dtShake / shakeInfo.duracion;
-          shakeX = Math.sin(dtShake / 20) * shakeInfo.dx * factor;
-          // Disney elastic squash & stretch bounce
-          const bounce = Math.sin((dtShake / shakeInfo.duracion) * Math.PI * 2) * factor * 0.12;
-          deformX = 1 + bounce;
-          deformY = 1 - bounce;
-        } else {
-          this.sacudidas.delete(p.nombre);
-        }
-      }
-      const esFlash = (this.hitFlashes.get(p.nombre) ?? 0) > this.tiempo;
-      const esHover = this.ultimoHover === p && this.hoverAlfa > 0.05;
-
-      const aplicarTransformHit = (dibujo: () => void) => {
-        ctx.save();
-        if (esFlash) ctx.filter = "brightness(0) invert(1)";
-        else if (esHover) ctx.filter = `brightness(${(1 + 0.12 * this.hoverAlfa).toFixed(2)})`;
-        if (deformX !== 1 || deformY !== 1 || shakeX !== 0) {
-          ctx.translate(p.x + shakeX, p.y);
-          ctx.scale(deformX, deformY);
-          ctx.translate(-(p.x + shakeX), -p.y);
-        }
-        dibujo();
-        ctx.restore();
-      };
-
-      if (p.tipo === "npc") {
-        const vigila = this.o.vigila(p);
-        let voltear = vigila && this.x > p.x;
-        if (!vigila && m.lugar === "tiendita" && p.nombre === "vecino_generico") {
-          voltear = p.x > m.ancho / 2;
-        }
-        if (p.piel !== undefined) {
-          const hoja = piezaYa(p.arte, { piel: p.piel });
-          if (hoja) {
-            cosas.push({
-              y: p.y,
-              dibujar: () => {
-                aplicarTransformHit(() => {
-                  const x = Math.round(p.x + shakeX - hoja.width / 2);
-                  const y = Math.round(p.y - hoja.height);
-                  if (!voltear) {
-                    ctx.drawImage(hoja, x, y);
-                  } else {
-                    ctx.save();
-                    ctx.translate(x + hoja.width, y);
-                    ctx.scale(-1, 1);
-                    ctx.drawImage(hoja, 0, 0);
-                    ctx.restore();
-                  }
-                });
-              },
-            });
-          }
-        } else {
-          const img = piezaYa(p.arte);
-          if (img) {
-            cosas.push({
-              y: p.y,
-              dibujar: () => {
-                aplicarTransformHit(() => {
-                  this.cuadro(img, 0, 0, p.x + shakeX, p.y, voltear);
-                });
-              },
-            });
-          }
-        }
-      } else {
-        // Objects integrated directly into the pre-rendered room background are interactable without duplicate sprites; animals are never in it
-        if (m.lugar !== "tiendita" || p.tipo === "fauna") {
-          const img = piezaYa(p.arte, { tinte: p.tinte });
-          if (img) {
-            const voltear = this.o.vigila(p) && this.x > p.x;
-            cosas.push({
-              y: p.y,
-              dibujar: () => {
-                aplicarTransformHit(() => {
-                  const x = Math.round(p.x + shakeX - img.width / 2);
-                  const y = Math.round(p.y - img.height);
-                  if (!voltear) return ctx.drawImage(img, x, y);
-                  ctx.save();
-                  ctx.translate(x + img.width, y);
-                  ctx.scale(-1, 1);
-                  ctx.drawImage(img, 0, 0);
-                  ctx.restore();
-                });
-              },
-            });
-          }
-        }
-      }
-    }
-    const a = this.o.apariencia;
-    const { fila, voltear } = filaDe(this.dir);
-    const columna = this.moviendo ? 1 + (Math.floor(this.tPaso / PASO_MS) % 4) : 0;
-    const capasListas = capas(a)
-      .map((id) => piezaYa(id, coloresDe(a)))
-      .filter((hoja): hoja is HTMLCanvasElement => !!hoja);
-
-    // Action animation offsets and Disney Squash & Stretch for protagonist
-    let saltoY = 0;
+    // What the action of now does to the character.
+    let salto = 0;
     let avanceX = 0;
     let avanceY = 0;
-    let protaScaleX = 1;
-    let protaScaleY = 1;
-
+    let ancho = 1;
+    let alto = 1;
     if (this.accionActiva) {
-      const transcurrido = this.tiempo - this.accionActiva.t0;
-      if (transcurrido < this.accionActiva.duracion) {
-        const prog = transcurrido / this.accionActiva.duracion;
-        const dirOffsets: Record<Direccion, [number, number]> = {
-          abajo: [0, 1],
-          arriba: [0, -1],
-          izq: [-1, 0],
-          der: [1, 0],
-        };
-        const [dirX, dirY] = dirOffsets[this.dir];
-
-        if (this.accionActiva.tipo === "brincar") {
-          // Arc trajectory
-          saltoY = Math.sin(prog * Math.PI) * 18;
-          // Disney Squash & Stretch:
-          // 0.00 .. 0.16 -> Anticipation squash (crouch before leaping)
-          // 0.16 .. 0.78 -> Airborne stretch along vertical leap
-          // 0.78 .. 1.00 -> Impact compression on touchdown
-          if (prog < 0.16) {
-            const f = prog / 0.16;
-            protaScaleX = 1 + (1 - f) * 0.16;
-            protaScaleY = 1 - (1 - f) * 0.18;
-          } else if (prog < 0.78) {
-            const v = Math.sin(((prog - 0.16) / 0.62) * Math.PI);
-            protaScaleX = 1 - v * 0.12;
-            protaScaleY = 1 + v * 0.14;
-          } else {
-            const f = (prog - 0.78) / 0.22;
-            const squash = Math.sin(f * Math.PI);
-            protaScaleX = 1 + squash * 0.22;
-            protaScaleY = 1 - squash * 0.24;
-          }
+      const { tipo, t0, duracion } = this.accionActiva;
+      const prog = (t - t0) / duracion;
+      if (prog >= 1) {
+        this.accionActiva = null;
+        if (tipo === "brincar") {
+          const resCaida = this.evaluarImpactoCaida();
+          if (resCaida && this.alCaerSalto && !this.saltoDemostracion) this.alCaerSalto(resCaida);
+        }
+      } else if (tipo === "brincar") {
+        salto = Math.sin(prog * Math.PI) * 0.85;
+        // Crouch before the leap, stretch in the air, and give on touchdown.
+        if (prog < 0.16) {
+          const f = 1 - prog / 0.16;
+          ancho = 1 + f * 0.16;
+          alto = 1 - f * 0.18;
+        } else if (prog < 0.78) {
+          const v = Math.sin(((prog - 0.16) / 0.62) * Math.PI);
+          ancho = 1 - v * 0.08;
+          alto = 1 + v * 0.1;
         } else {
-          // Attack actions (golpear_1, golpear_2, patada_remate, golpear, patear)
-          const lungeDist =
-            this.accionActiva.tipo === "patada_remate" || this.accionActiva.tipo === "patear"
-              ? 13
-              : this.accionActiva.tipo === "golpear_2"
-              ? 9
-              : 7;
-          const lunge = Math.sin(prog * Math.PI) * lungeDist;
-          avanceX = dirX * lunge;
-          avanceY = dirY * lunge;
-
-          // Anticipation & punch stretch
-          if (prog < 0.25) {
-            protaScaleX = 0.94;
-            protaScaleY = 1.06;
-          } else if (prog < 0.65) {
-            protaScaleX = 1.14;
-            protaScaleY = 0.92;
-          } else {
-            const f = (prog - 0.65) / 0.35;
-            protaScaleX = 1 + (1 - f) * 0.08;
-            protaScaleY = 1 - (1 - f) * 0.08;
-          }
+          const v = Math.sin(((prog - 0.78) / 0.22) * Math.PI);
+          ancho = 1 + v * 0.18;
+          alto = 1 - v * 0.2;
         }
       } else {
-        if (this.accionActiva.tipo === "brincar") {
-          const resCaida = this.evaluarImpactoCaida();
-          if (resCaida && this.alCaerSalto && !this.saltoDemostracion) {
-            this.alCaerSalto(resCaida);
-          }
-        }
-        this.accionActiva = null;
+        const patada = tipo === "patada_remate" || tipo === "patear";
+        const lunge = Math.sin(prog * Math.PI) * (patada ? 13 : tipo === "golpear_2" ? 9 : 7);
+        avanceX = HACIA[this.dir][0] * lunge;
+        avanceY = HACIA[this.dir][1] * lunge;
       }
     }
 
-    if (saltoY > 0) {
-      cosas.push({
-        y: this.y - 0.1,
-        dibujar: () => {
-          ctx.save();
-          ctx.beginPath();
-          const escala = Math.max(0.4, 1 - saltoY / 28);
-          ctx.ellipse(this.x, this.y, 13 * escala, 5 * escala, 0, 0, Math.PI * 2);
-          ctx.fillStyle = "rgba(0, 0, 0, 0.28)";
-          ctx.fill();
-          ctx.restore();
+    // Celebrating, or with a small habit, the character turns to the camera to be seen, and back as soon as there is
+    // something to do.
+    const gesto = this.loSuyo();
+    const alFrente = gesto && !this.accionActiva && (gesto.cual === "festeja" || !this.actos.has("yo")) ? 1 : 0;
+    this.deFrente += (alFrente - this.deFrente) * (1 - Math.exp(-dt * (alFrente ? 7 : 16)));
+    const vuelta = this.mirada.giro - this.angulo;
+
+    for (const [nombre, s] of this.sacudidas) if (t - s.t0 >= s.duracion) this.sacudidas.delete(nombre);
+    const golpeado = [...this.hitFlashes].find(([, hasta]) => hasta > t)?.[0];
+
+    this.vista.pintar(
+      {
+        x: this.x + avanceX,
+        y: this.y + avanceY,
+        angulo: this.angulo + Math.atan2(Math.sin(vuelta), Math.cos(vuelta)) * this.deFrente,
+        pose: { reloj: t / 1000, paso: (this.tPaso / (PASO_MS * 4)) * Math.PI * 2, fuerza: this.marcha, gesto, calma: this.calma },
+        salto,
+        escala: [ancho, alto],
+        camara: { ...this.mirada, distancia: this.distancia },
+        halos,
+        particulas,
+        destello: golpeado ? this.o.mapa.puntos.find((p) => p.nombre === golpeado) ?? null : null,
+        sacudida: (p) => {
+          const s = this.sacudidas.get(p.nombre);
+          if (!s) return null;
+          const f = (t - s.t0) / s.duracion;
+          const bote = Math.sin(f * Math.PI * 2) * (1 - f) * 0.12;
+          return { x: (Math.sin((t - s.t0) / 20) * s.dx * (1 - f)) / TILE, y: 0, ancho: 1 + bote, alto: 1 - bote };
         },
-      });
-    }
-
-    cosas.push({
-      y: this.y,
-      dibujar: () => {
-        ctx.save();
-        const pieX = this.x + avanceX;
-        const pieY = this.y + avanceY - saltoY;
-        if (protaScaleX !== 1 || protaScaleY !== 1) {
-          ctx.translate(pieX, pieY);
-          ctx.scale(protaScaleX, protaScaleY);
-          ctx.translate(-pieX, -pieY);
-        }
-        capasListas.forEach((hoja) =>
-          this.cuadro(hoja, columna, fila, pieX, pieY, voltear)
-        );
-        ctx.restore();
+        mira: this.o.vigila,
+        gesto: (p) => this.actoDe(p),
       },
-    });
-    cosas.sort((p, q) => p.y - q.y).forEach((cosa) => cosa.dibujar());
-
-    // Hit Sparks (Arcade diamond / radiant stars)
-    const ahora = this.tiempo;
-    this.chispasHit = this.chispasHit.filter((s) => ahora - s.t0 < s.duracion);
-    for (const s of this.chispasHit) {
-      const dt = (ahora - s.t0) / 1000;
-      const prog = (ahora - s.t0) / s.duracion;
-      const alfa = 1 - prog;
-      const px = s.x + s.vx * dt;
-      const py = s.y + s.vy * dt;
-      const r = s.r * (1 + prog * 0.8);
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, alfa);
-      ctx.fillStyle = s.color;
-      // Draw 4-point radiant diamond star
-      ctx.beginPath();
-      ctx.moveTo(px, py - r * 2.2);
-      ctx.lineTo(px + r * 0.7, py);
-      ctx.lineTo(px, py + r * 2.2);
-      ctx.lineTo(px - r * 0.7, py);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.moveTo(px - r * 2.2, py);
-      ctx.lineTo(px, py + r * 0.7);
-      ctx.lineTo(px + r * 2.2, py);
-      ctx.lineTo(px, py - r * 0.7);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-    }
-
-    // Landing Dust clouds (fan-shaped expanding puffs)
-    this.polvoAterrizaje = this.polvoAterrizaje.filter((p) => ahora - p.t0 < p.duracion);
-    for (const p of this.polvoAterrizaje) {
-      const dt = (ahora - p.t0) / 1000;
-      const prog = (ahora - p.t0) / p.duracion;
-      const alfa = (1 - prog) * 0.75;
-      const px = p.x + p.vx * dt;
-      const py = p.y - Math.sin(prog * Math.PI) * 4;
-      const radio = p.r * (1 + prog * 1.6);
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, alfa);
-      ctx.fillStyle = "#e0d3c1";
-      ctx.beginPath();
-      ctx.arc(px, py, radio, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
-
-    const luz = LUZ[this.o.hora];
-    if (luz) {
-      ctx.save();
-      ctx.globalCompositeOperation = "multiply";
-      ctx.fillStyle = luz;
-      ctx.fillRect(0, 0, m.ancho, m.alto);
-      ctx.restore();
-    }
-
-    const flecha = this.guia && !this.pausado ? this.flechaGuia(this.guia) : null; // a cover over the world hides the ring; no arrow then
-    this.ponerHtml(flecha);
+      dt,
+    );
+    this.ponerHtml(this.guia && !this.pausado ? this.flechaGuia(this.guia) : null); // a cover over the world hides the ring; no arrow then
   }
 
   // HTML over the world: every element with data-mundo-x / data-mundo-y sits on that world point, one with
-  // data-mundo-sigue on the feet of the child ("prota"); the one with data-flecha sits beside the
-  // edge arrow, and hides when there is no arrow.
-  private ponerHtml(flecha: { x: number; y: number } | null) {
-    const c = this.o.canvas;
-    const dpr = c.width / (c.clientWidth || c.width);
-    const raiz = c.parentElement;
+  // data-mundo-sigue on the feet of the child ("prota"). data-mundo-alto lifts it that many tiles, and
+  // data-mundo-sobre puts it over the head of whoever stands there. The ones with data-punta and data-flecha are the
+  // edge arrow and its text, and hide when there is no arrow.
+  private ponerHtml(flecha: { x: number; y: number; giro: number; tx: number; ty: number } | null) {
+    const raiz = this.o.marco.parentElement;
     if (!raiz) return;
-    const transX = -Math.round(this.cam.x * this.z);
-    const transY = -Math.round(this.cam.y * this.z);
     for (const el of raiz.querySelectorAll<HTMLElement>("[data-mundo-x], [data-mundo-sigue]")) {
       const sigue = el.dataset.mundoSigue === "prota" ? this : null;
-      const wx = sigue?.x ?? Number(el.dataset.mundoX);
-      const wy = sigue?.y ?? Number(el.dataset.mundoY);
-      const x = (wx * this.z + transX) / dpr;
-      const y = (wy * this.z + transY) / dpr;
-      el.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px)`;
+      const x = sigue?.x ?? Number(el.dataset.mundoX);
+      const y = sigue?.y ?? Number(el.dataset.mundoY);
+      const alto = el.dataset.mundoSobre !== undefined ? this.vista.altoEn(x, y) + 0.2 : Number(el.dataset.mundoAlto ?? 0);
+      this.vista.poner(el, this.vista.proyectar(x, y, alto));
     }
     const texto = raiz.querySelector<HTMLElement>("[data-flecha]");
-    if (!texto) return;
+    const punta = raiz.querySelector<HTMLElement>("[data-punta]");
+    if (!texto || !punta) return;
     texto.hidden = !flecha;
-    if (flecha) texto.style.transform = `translate(${Math.round(flecha.x / dpr)}px, ${Math.round(flecha.y / dpr)}px)`;
+    punta.hidden = !flecha;
+    if (!flecha) return;
+    this.vista.poner(texto, { x: flecha.tx, y: flecha.ty });
+    this.vista.poner(punta, flecha);
+    punta.style.rotate = `${flecha.giro.toFixed(2)}rad`;
   }
 
   // When the ring is off screen or under a button, an arrow points at it, so the child always knows where to go.
-  // Returns where its label goes (device pixels, a little toward the middle), or null when the ring is in view.
-  private flechaGuia(g: { x: number; y: number }): { x: number; y: number } | null {
-    const { canvas: c } = this.o;
-    const ctx = this.ctx;
-    const transX = -Math.round(this.cam.x * this.z);
-    const transY = -Math.round(this.cam.y * this.z);
-    const px = g.x * this.z + transX;
-    const py = g.y * this.z + transY;
-    const dpr = c.width / (c.clientWidth || c.width);
-    const r = c.getBoundingClientRect();
-    const enPantalla = px >= 0 && px <= c.width && py >= 0 && py <= c.height;
-    if (enPantalla && document.elementFromPoint(r.left + px / dpr, r.top + py / dpr) === c) return null;
-    const borde = 32 * dpr;
-    const cx = c.width / 2;
-    const cy = c.height / 2;
-    const dx = px - cx;
-    const dy = py - cy;
+  // In CSS pixels: where the arrow and its label go (the label a little toward the middle), or null when the ring is in view.
+  private flechaGuia(g: { x: number; y: number }) {
+    const r = this.canvas.getBoundingClientRect();
+    const p = this.vista.proyectar(g.x, g.y);
+    const libreEn = (x: number, y: number) => document.elementFromPoint(r.left + x, r.top + y) === this.canvas;
+    if (p && p.x >= 0 && p.x <= r.width && p.y >= 0 && p.y <= r.height && libreEn(p.x, p.y)) return null;
+    // Toward the ring as seen from the child: across the screen, and up when it is away from the camera.
+    const [wx, wy] = [g.x - this.x, g.y - this.y];
+    const [c, d] = [Math.cos(this.mirada.giro), Math.sin(this.mirada.giro)];
+    const dx = wx * c - wy * d;
+    const dy = (wx * d + wy * c) * Math.sin(this.mirada.alto);
+    const borde = 32;
+    const [cx, cy] = [r.width / 2, r.height / 2];
     // On the edge, toward the ring; where a button sits there, it slides toward the middle until it is clear.
-    let t = Math.min(1, (cx - borde) / Math.abs(dx || 1e-6), (cy - borde) / Math.abs(dy || 1e-6));
-    while (t > 0.2 && document.elementFromPoint(r.left + (cx + dx * t) / dpr, r.top + (cy + dy * t) / dpr) !== c) t -= 0.04;
-    const k = 0.5 + 0.5 * Math.sin(this.tiempo / 300);
-    const lado = (16 + 3 * k) * dpr;
-    ctx.save();
-    ctx.setTransform(1, 0, 0, 1, cx + dx * t, cy + dy * t);
-    ctx.rotate(Math.atan2(dy, dx));
-    ctx.beginPath();
-    // A long point, so the direction reads at a glance.
-    ctx.moveTo(lado * 1.2, 0);
-    ctx.lineTo(-lado * 0.8, -lado * 0.7);
-    ctx.lineTo(-lado * 0.3, 0);
-    ctx.lineTo(-lado * 0.8, lado * 0.7);
-    ctx.closePath();
-    ctx.fillStyle = "#f2c14e";
-    ctx.strokeStyle = "#1d1a24";
-    ctx.lineWidth = 2.5 * dpr;
-    ctx.lineJoin = "round";
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
-    const atras = Math.hypot(dx * t, dy * t) || 1;
-    const k2 = Math.max(0, 1 - (lado * 3.6) / atras);
-    return { x: cx + dx * t * k2, y: cy + dy * t * k2 };
-  }
-
-  // One frame of a 5 × 3 character sheet (48 × 64), standing with its feet on (x, y); mirrored for "der".
-  private cuadro(hoja: HTMLCanvasElement, columna: number, fila: number, x: number, y: number, voltear = false) {
-    const sx = columna * CUADRO.ancho, sy = fila * CUADRO.alto, dx = Math.round(x - CUADRO.ancho / 2), dy = Math.round(y - CUADRO.alto);
-    if (!voltear) return this.ctx.drawImage(hoja, sx, sy, CUADRO.ancho, CUADRO.alto, dx, dy, CUADRO.ancho, CUADRO.alto);
-    this.ctx.save();
-    this.ctx.translate(dx + CUADRO.ancho, dy);
-    this.ctx.scale(-1, 1);
-    this.ctx.drawImage(hoja, sx, sy, CUADRO.ancho, CUADRO.alto, 0, 0, CUADRO.ancho, CUADRO.alto);
-    this.ctx.restore();
+    const lleno = Math.min((cx - borde) / Math.abs(dx || 1e-6), (cy - borde) / Math.abs(dy || 1e-6));
+    let t = 1;
+    while (t > 0.2 && !libreEn(cx + dx * lleno * t, cy + dy * lleno * t)) t -= 0.04;
+    const [px, py] = [dx * lleno * t, dy * lleno * t];
+    const k = Math.max(0, 1 - 64 / (Math.hypot(px, py) || 1));
+    return { x: cx + px, y: cy + py, giro: Math.atan2(dy, dx), tx: cx + px * k, ty: cy + py * k };
   }
 }

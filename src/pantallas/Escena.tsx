@@ -7,10 +7,10 @@ import { azar } from "../datos/azar";
 import { registrar, semilla } from "../datos/eventos";
 import { conGenero, marcar, pasoGuardado, terminarEscena } from "../datos/escenas";
 import { Bocina } from "../ui/Bocina";
-import { Cabeza, Cara, Imagen } from "../lienzo/Personaje";
-import { esFinal } from "../lienzo/arte";
+import { Cabeza, Cara } from "../lienzo/Personaje";
+import type { Gesto } from "../tres/gestos.ts";
 import { sonarToque } from "../ui/sonido";
-import { JUEGOS, type Resultado } from "./Juegos";
+import { DIBUJOS, JUEGOS, type Resultado } from "./Juegos";
 import "./escena.css";
 
 const E = contenido.textos.escena;
@@ -21,69 +21,20 @@ const hablante = (de: string) => E.hablantes[de]?.replace("{nombre}", estado().n
 export type TipoLinea = "dialogo" | "pensamiento" | "sistema";
 const tipoDeLinea = (de: string): TipoLinea => (de === "pensamiento" || de === "sistema" ? de : "dialogo");
 
-// The portrait of each speaker who is called otherwise in the story (manifiesto.yaml, retratos).
-const RETRATO: Record<string, string> = { madre: "mama", padre: "papa", companero_1: "valeria", companero_2: "leo", companero_3: "sam" };
+// The figure of each speaker who is called otherwise in the story (tres/gente.ts).
+const FIGURA: Record<string, string> = { madre: "mama", padre: "papa", valeria: "companero_1", leo: "companero_2", sam: "companero_3" };
+const FAMILIA = ["mama", "papa", "tio"]; // they wear the child's skin
 
 function RetratoHablante({ de }: { de: string }) {
   if (de === "sistema" || de === "mensaje_mama") return null;
-  if (de === "yo" || de === "pensamiento") {
-    return (
-      <div className="escena-retrato" aria-hidden="true">
-        <Cabeza a={estado().apariencia} escala={2} />
-      </div>
-    );
-  }
-  const piel = estado().apariencia.colores.piel ?? 0;
-  const retrato = `retratos/${RETRATO[de] ?? de}`;
-  if (esFinal(retrato)) {
-    return (
-      <div className="escena-retrato" aria-hidden="true">
-        <Imagen id={retrato} piel={piel} tam={64} />
-      </div>
-    );
-  }
-  // Until its portrait arrives (manifiesto.yaml, retratos), the head of the speaker's figure.
-  if (de === "madre" || de === "mama") {
-    return (
-      <div className="escena-retrato" aria-hidden="true">
-        <Cara id="figuras/mama" piel={piel} tam={64} />
-      </div>
-    );
-  }
-  if (de === "papa" || de === "padre") {
-    return (
-      <div className="escena-retrato" aria-hidden="true">
-        <Cara id="figuras/papa" piel={piel} tam={64} />
-      </div>
-    );
-  }
-  if (de === "tio") {
-    return (
-      <div className="escena-retrato" aria-hidden="true">
-        <Cara id="figuras/tio" piel={piel} tam={64} />
-      </div>
-    );
-  }
-  const idPersonaje: Record<string, string> = {
-    valeria: "companero_1",
-    leo: "companero_2",
-    sam: "companero_3",
-    companero_1: "companero_1",
-    companero_2: "companero_2",
-    companero_3: "companero_3",
-    companero_4: "companero_4",
-    lucia: "lucia",
-    orientadora: "orientadora",
-    nico: "nico",
-    conserje: "conserje",
-    don_chuy: "don_chuy",
-    clara: "clara",
-    cuentera: "cuentera",
-  };
-  const archivo = idPersonaje[de] ?? de;
+  const figura = FIGURA[de] ?? de;
   return (
     <div className="escena-retrato" aria-hidden="true">
-      <Cara id={`personajes/${archivo}`} tam={64} />
+      {de === "yo" || de === "pensamiento" ? (
+        <Cabeza a={estado().apariencia} escala={2} />
+      ) : (
+        <Cara id={figura} piel={FAMILIA.includes(figura) ? estado().apariencia.colores.piel ?? 0 : undefined} tam={64} />
+      )}
     </div>
   );
 }
@@ -91,10 +42,14 @@ function RetratoHablante({ de }: { de: string }) {
 // Who spoke last before step `i`: the answer to an option comes from them.
 const ultimoAntes = (pasos: Paso[], i: number) => [...pasos.slice(0, i)].reverse().find((p) => p.de)?.de ?? "pensamiento";
 
+// What the child's character does with an effect (docs/diseno.md, Inmersión y efectos).
+const CUERPO: Record<string, Gesto> = { alegria: "festeja", inquietud: "inquieto", miedo: "respira", acompanamiento: "respira" };
+
 // Steps that set something without waiting for the child: marks and effects are applied as the scene reaches them.
 const invisible = (p: Paso) => p.marca !== undefined || p.efecto !== undefined;
 
-export function Escena({ escena, alTerminar }: { escena: Escena; alTerminar: (hecha: boolean) => void }) {
+// `actuar` moves someone of the world, by their name on the map, or the child's character ("yo").
+export function Escena({ escena, alTerminar, actuar }: { escena: Escena; alTerminar: (hecha: boolean) => void; actuar: (quien: string, gesto: Gesto, segundos?: number) => void }) {
   const pasos = escena.pasos;
   const [i, setI] = useState(() => pasoGuardado(escena.id)); // a paused scene goes on from its line
   const [respuesta, setRespuesta] = useState<string | null>(null); // the answer to the option just chosen
@@ -104,7 +59,9 @@ export function Escena({ escena, alTerminar }: { escena: Escena; alTerminar: (he
   const [opcionElegida, setOpcionElegida] = useState<number | null>(null);
   const t0 = useRef(performance.now()); // when the options of this step appeared
   const cierra = useRef(false); // the option just chosen ends the scene after its answer
+  const acabada = useRef(false); // over or paused: a minigame still in its last animation no longer counts
   const p = pasos[i];
+  const fuerza = estado().opciones.efectos / 5; // Efectos in Opciones, 0 to 5: the strength of the effect on screen; at 0 there is none
   const progresoMinijuego = useRef<Record<string, unknown>>({ etapa: "inicio" });
   const alProgreso = useCallback((progreso: Record<string, unknown>) => {
     progresoMinijuego.current = progreso;
@@ -135,6 +92,20 @@ export function Escena({ escena, alTerminar }: { escena: Escena; alTerminar: (he
     }, intervalo);
     return () => clearInterval(id);
   }, [i, respuesta, textoActual]);
+
+  // Whoever has the line talks with their hands as long as it takes to say it, or does what the line asks for (gesto).
+  useEffect(() => {
+    const de = respuesta ? ultimoAntes(pasos, i) : p?.de;
+    if (!de || de === "sistema" || de === "mensaje_mama") return;
+    const piensa = de === "pensamiento";
+    const gesto = respuesta ? undefined : p.gesto;
+    actuar(piensa || de === "yo" ? "yo" : FIGURA[de] ?? de, gesto ?? (piensa ? "piensa" : "habla"), gesto || piensa ? undefined : Math.min(4, textoActual.length * 0.06));
+  }, [i, respuesta]);
+
+  // An effect moves the body of the child's character too, over what the line does. Efectos at 0: none.
+  useEffect(() => {
+    if (efecto && fuerza > 0 && CUERPO[efecto]) actuar("yo", CUERPO[efecto]);
+  }, [efecto]);
 
   // Walks on from step `desde`, applying the marks and effects on the way. The scene ends after its last step.
   const avanzar = (desde: number) => {
@@ -168,6 +139,7 @@ export function Escena({ escena, alTerminar }: { escena: Escena; alTerminar: (he
   // Over: finished (hecha), skipped or refused (hecha, without what the whole scene leaves behind) or paused (not hecha:
   // it goes on from this line next time).
   const terminar = (hecha: boolean, motivo?: "saltada" | "negada" | "pausada", datos: Record<string, unknown> = {}) => {
+    acabada.current = true;
     registrar("escena", { escena: escena.id, paso: "fin", ...(motivo ? { [motivo]: true } : {}), ...datos });
     if (hecha && !motivo) {
       for (const paso of pasos) {
@@ -242,6 +214,7 @@ export function Escena({ escena, alTerminar }: { escena: Escena; alTerminar: (he
 
   // A minigame reports its result: the mark it leaves, the code of the choice, and the log.
   const alJuego = (r?: Resultado) => {
+    if (acabada.current) return;
     registrar("minijuego", {
       minijuego: p.minijuego,
       resultado: r?.resultado ?? "completado",
@@ -342,9 +315,6 @@ export function Escena({ escena, alTerminar }: { escena: Escena; alTerminar: (he
     );
   };
 
-  // Efectos in Opciones, 0 to 5: the strength of the effect on screen; at 0 there is none.
-  const fuerza = estado().opciones.efectos / 5;
-
   if (!p) return null;
 
   // Tapping the dialogue box advances it or completes its typewriter text; a tap anywhere else does nothing, so a stray
@@ -433,7 +403,7 @@ export function Escena({ escena, alTerminar }: { escena: Escena; alTerminar: (he
               alTerminar: alJuego,
               alProgreso,
             })}
-            {p.minijuego !== "dibujo" && (
+            {!(p.minijuego in DIBUJOS) && (
               <div className="minijuego-acciones" role="toolbar" aria-label="Opciones de actividad">
                 <button
                   type="button"

@@ -191,6 +191,94 @@
   }
 }
 
+/* The kick: the child's character from behind, the ball at the feet and, in the park, the goal at the back. */
+.tiro-escenario {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  padding-top: 72px;
+  overflow: hidden;
+}
+
+.tiro-balon,
+.tiro-porteria {
+  position: absolute;
+  left: 50%;
+  line-height: 1;
+}
+
+.tiro-balon {
+  bottom: 0;
+  margin-left: 34px;
+  font-size: 34px;
+}
+
+.tiro-porteria {
+  top: 0;
+  margin-left: 14px;
+  font-size: 76px;
+}
+
+/* The balloon being blown up, the ones already done in a row, and its two buttons. */
+.globos {
+  height: 170px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.globo-actual {
+  font-size: 96px;
+  line-height: 1;
+  transition: transform 160ms ease-out;
+}
+
+.globos-fila {
+  min-height: 56px;
+  margin: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 6px;
+  line-height: 1;
+}
+
+.globos-botones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+/* The thing to scrub, with its stains on top. */
+.tallar {
+  position: relative;
+  justify-self: center;
+  width: 200px;
+  height: 200px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radio-chico);
+  background: rgb(0 0 0 / 0.06);
+  font-size: 140px;
+  line-height: 1;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.tallar:active {
+  cursor: grabbing;
+}
+
+.tallar i {
+  position: absolute;
+  width: 54px;
+  height: 46px;
+  margin: -23px 0 0 -27px;
+  border-radius: 58% 42% 55% 45% / 48% 60% 40% 52%;
+  pointer-events: none;
+}
+
 .juego-pregunta,
 .juego-cuenta {
   margin: 0;
@@ -236,10 +324,43 @@
     font-size: 18px;
   }
 
+  .globos {
+    height: 96px;
+  }
+
+  .globo-actual {
+    font-size: 54px;
+  }
+
+  .globos-fila {
+    min-height: 30px;
+  }
+
+  .tallar {
+    width: 130px;
+    height: 130px;
+    font-size: 92px;
+  }
+
+  .tallar i {
+    width: 36px;
+    height: 30px;
+    margin: -15px 0 0 -18px;
+  }
+
+  .tiro-escenario {
+    padding-top: 28px;
+  }
+
+  .tiro-porteria {
+    font-size: 48px;
+  }
+
   .cuerda-escenario {
     padding-top: 16px;
   }
 
+  .tiro-escenario canvas,
   .cuerda-escenario canvas {
     width: 48px !important;
     height: 64px !important;

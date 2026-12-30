@@ -1,5 +1,6 @@
 // The general view: who is there, what they chose by area, how far they got, and the numbers for all of them.
 import { useMemo } from "react";
+import { DIAS } from "../datos/progreso";
 import * as K from "./calculos";
 import type { Evento } from "./calculos";
 import { CONTENIDO, etiqueta, fecha, lugar, numero } from "./palabras";
@@ -75,7 +76,7 @@ export function Todos({ eventos }: { eventos: Evento[] }) {
           filas={[
             { valor: resumenes.length, texto: "personas que jugaron" },
             { valor: quieren.length, texto: "pidieron hablar con alguien" },
-            { valor: resumenes.filter((r) => r.termino).length, texto: "terminaron los 3 días" },
+            { valor: resumenes.filter((r) => r.termino).length, texto: `terminaron los ${DIAS} días` },
             { valor: numero(K.mediana(resumenes.map((r) => r.minutos))), texto: "minutos jugados, lo típico" },
             { valor: resumenes.reduce((a, r) => a + r.respuestas, 0), texto: "decisiones en las situaciones" },
           ]}

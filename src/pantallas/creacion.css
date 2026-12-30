@@ -161,7 +161,6 @@
 
 .creacion .escenario canvas {
   position: relative;
-  filter: drop-shadow(0 8px 6px rgb(43 34 51 / 0.12));
 }
 
 .creacion .nombre-escenario {
