@@ -33,3 +33,7 @@ Nombre por definir. Un RPG narrativo 2D de vida diaria para adolescentes de secu
   - [ ] ¿Qué adulto seguro se presentará desde el inicio y cómo será la ruta de protección?
   - [ ] ¿Qué método de evaluación de jugabilidad y validación profesional se utilizará antes de tratar la información como herramienta de orientación?
 - [ ] Nombre del proyecto.
+
+## Licencia
+
+© 2026 Dayana Analy Pacheco Bañuelos y Omar Hernández Salmerón. Distribuido bajo la licencia [GNU AGPL-3.0](LICENSE.md).
