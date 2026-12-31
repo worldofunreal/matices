@@ -1121,3 +1121,91 @@ grupos:
       se para al centro, así que el centro queda despejado.
     piezas:
       fondo: El cuarto del niño en la mañana, soleado, con la mochila, fotos en la pared y la ventana abierta
+
+  # Prototipo isométrico (herramientas/iso-bake.py + iso-bake.ts, npm run iso). Arte provisional horneado
+  # en Blender, dimétrico 2:1; mundo jugable en src/pantallas/MundoIso.tsx (?prototipo=iso). No es arte final.
+  - carpeta: personaje_iso
+    tipo: objeto
+    medida: [ 128, 160 ]
+    piezas:
+      cuerpo_se_f0: { que: cuerpo se f0, colores: [ piel ] }
+      ropa_se_f0: { que: ropa se f0, colores: [ playera ] }
+      pants_se_f0: { que: pants se f0, colores: [ pants ] }
+      shoes_se_f0: { que: shoes se f0, colores: [ tenis ] }
+      cuerpo_se_f1: { que: cuerpo se f1, colores: [ piel ] }
+      ropa_se_f1: { que: ropa se f1, colores: [ playera ] }
+      pants_se_f1: { que: pants se f1, colores: [ pants ] }
+      shoes_se_f1: { que: shoes se f1, colores: [ tenis ] }
+      cuerpo_se_f2: { que: cuerpo se f2, colores: [ piel ] }
+      ropa_se_f2: { que: ropa se f2, colores: [ playera ] }
+      pants_se_f2: { que: pants se f2, colores: [ pants ] }
+      shoes_se_f2: { que: shoes se f2, colores: [ tenis ] }
+      cabello_largo_se: { que: cabello largo se, colores: [ cabello ] }
+      cabello_corto_se: { que: cabello corto se, colores: [ cabello ] }
+      cabello_coleta_se: { que: cabello coleta se, colores: [ cabello ] }
+      cuerpo_sw_f0: { que: cuerpo sw f0, colores: [ piel ] }
+      ropa_sw_f0: { que: ropa sw f0, colores: [ playera ] }
+      pants_sw_f0: { que: pants sw f0, colores: [ pants ] }
+      shoes_sw_f0: { que: shoes sw f0, colores: [ tenis ] }
+      cuerpo_sw_f1: { que: cuerpo sw f1, colores: [ piel ] }
+      ropa_sw_f1: { que: ropa sw f1, colores: [ playera ] }
+      pants_sw_f1: { que: pants sw f1, colores: [ pants ] }
+      shoes_sw_f1: { que: shoes sw f1, colores: [ tenis ] }
+      cuerpo_sw_f2: { que: cuerpo sw f2, colores: [ piel ] }
+      ropa_sw_f2: { que: ropa sw f2, colores: [ playera ] }
+      pants_sw_f2: { que: pants sw f2, colores: [ pants ] }
+      shoes_sw_f2: { que: shoes sw f2, colores: [ tenis ] }
+      cabello_largo_sw: { que: cabello largo sw, colores: [ cabello ] }
+      cabello_corto_sw: { que: cabello corto sw, colores: [ cabello ] }
+      cabello_coleta_sw: { que: cabello coleta sw, colores: [ cabello ] }
+      cuerpo_ne_f0: { que: cuerpo ne f0, colores: [ piel ] }
+      ropa_ne_f0: { que: ropa ne f0, colores: [ playera ] }
+      pants_ne_f0: { que: pants ne f0, colores: [ pants ] }
+      shoes_ne_f0: { que: shoes ne f0, colores: [ tenis ] }
+      cuerpo_ne_f1: { que: cuerpo ne f1, colores: [ piel ] }
+      ropa_ne_f1: { que: ropa ne f1, colores: [ playera ] }
+      pants_ne_f1: { que: pants ne f1, colores: [ pants ] }
+      shoes_ne_f1: { que: shoes ne f1, colores: [ tenis ] }
+      cuerpo_ne_f2: { que: cuerpo ne f2, colores: [ piel ] }
+      ropa_ne_f2: { que: ropa ne f2, colores: [ playera ] }
+      pants_ne_f2: { que: pants ne f2, colores: [ pants ] }
+      shoes_ne_f2: { que: shoes ne f2, colores: [ tenis ] }
+      cabello_largo_ne: { que: cabello largo ne, colores: [ cabello ] }
+      cabello_corto_ne: { que: cabello corto ne, colores: [ cabello ] }
+      cabello_coleta_ne: { que: cabello coleta ne, colores: [ cabello ] }
+      cuerpo_nw_f0: { que: cuerpo nw f0, colores: [ piel ] }
+      ropa_nw_f0: { que: ropa nw f0, colores: [ playera ] }
+      pants_nw_f0: { que: pants nw f0, colores: [ pants ] }
+      shoes_nw_f0: { que: shoes nw f0, colores: [ tenis ] }
+      cuerpo_nw_f1: { que: cuerpo nw f1, colores: [ piel ] }
+      ropa_nw_f1: { que: ropa nw f1, colores: [ playera ] }
+      pants_nw_f1: { que: pants nw f1, colores: [ pants ] }
+      shoes_nw_f1: { que: shoes nw f1, colores: [ tenis ] }
+      cuerpo_nw_f2: { que: cuerpo nw f2, colores: [ piel ] }
+      ropa_nw_f2: { que: ropa nw f2, colores: [ playera ] }
+      pants_nw_f2: { que: pants nw f2, colores: [ pants ] }
+      shoes_nw_f2: { que: shoes nw f2, colores: [ tenis ] }
+      cabello_largo_nw: { que: cabello largo nw, colores: [ cabello ] }
+      cabello_corto_nw: { que: cabello corto nw, colores: [ cabello ] }
+      cabello_coleta_nw: { que: cabello coleta nw, colores: [ cabello ] }
+      cara_se: { que: cara sureste }
+      cara_ne: { que: cara noreste }
+
+  - carpeta: lugar_iso
+    tipo: objeto
+    piezas:
+      fondo: { que: Cuarto isométrico (piso y dos paredes), medida: [ 640, 448 ] }
+      cama: { que: Cama isométrica, medida: [ 192, 160 ] }
+      ropero: { que: Ropero isométrico, medida: [ 128, 192 ] }
+      mesa: { que: Mesa isométrica, medida: [ 160, 128 ] }
+      sillon: { que: Sillón isométrico, medida: [ 192, 128 ] }
+      television: { que: Televisión isométrica, medida: [ 160, 128 ] }
+      refrigerador: { que: Refrigerador isométrico, medida: [ 128, 192 ] }
+      estufa: { que: Estufa isométrica, medida: [ 128, 128 ] }
+      espejo: { que: Espejo isométrico, medida: [ 96, 160 ] }
+      maceta: { que: Maceta isométrica, medida: [ 96, 128 ] }
+      wc: { que: WC isométrico, medida: [ 128, 128 ] }
+      lavabo: { que: Lavabo isométrico, medida: [ 128, 128 ] }
+      fregadero: { que: Fregadero isométrico, medida: [ 160, 128 ] }
+      piso_tile: { que: Tile de piso iso (loseta), medida: [ 64, 32 ] }
+      muro_tile: { que: Bloque de muro iso (yeso+zoclo), medida: [ 64, 78 ] }

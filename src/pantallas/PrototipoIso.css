@@ -1,0 +1,7 @@
+.iso { padding: 16px; background: #1d1a24; color: #f4f1ea; min-height: 100vh; font-family: system-ui, sans-serif; }
+.iso h1 { font-size: 1.2rem; margin: 0 0 4px; }
+.iso-nota { font-size: 0.8rem; opacity: 0.8; margin: 0 0 12px; }
+.iso-controles { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.iso-controles label { display: flex; flex-direction: column; font-size: 0.72rem; gap: 2px; }
+.iso-controles select { font-size: 0.85rem; padding: 2px 4px; }
+.iso canvas { border: 1px solid #3b3b4f; background: #2a2733; display: block; max-width: 100%; cursor: pointer; touch-action: none; }
